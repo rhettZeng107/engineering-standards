@@ -1,6 +1,6 @@
 # MOM OIDC 统一认证与容器化部署详细手册
 
-> **状态**：Stable v1.2（2026-09-16）
+> **状态**：Stable v1.3（2026-12-13）
 > **适用范围**：SYS、BP、MDM、SRM、TPM、MES、AIOS 及后续 MOM Web/Api 子应用
 > **目标读者**：产品组开发、测试、DevOps、平台管理员
 > **决策依据**：[ADR-049](../decisions/ADR-049-mom-oidc-containerized-delivery.md)、[ADR-051](../decisions/ADR-051-mom-portal-session-and-idle-renewal.md)
@@ -22,13 +22,13 @@ SYS 本地账号 / 可选 LDAP·AD / 可选 Kerberos
                     │
           ┌─────────┴─────────┐
           ▼                   ▼
-   SYS.3 / BP / Audit       独立 OIDC Client
+   BP 业务客户端             独立 OIDC Client
           │                   （确有独立登录需求时）
           ▼
- BP Bridge V1（只投递业务槽 Access Token + PlantCode）
+ BP Bridge V1（业务槽 Access Token、组织和上下文版本）
           │
           ▼
- MDM / SRM / TPM / MES / AIOS 资源服务器
+ 已登记 iframe → 各应用的业务 API（资源服务器）
           │
           ▼
  10.28 容器运行时 ── 10.31 APISIX HTTPS 同源入口
@@ -100,9 +100,11 @@ OpenIddict 对 JWT access token 使用 `typ=at+jwt`；为第三方资源服务�
 | 场景 | 结果 | 说明 |
 |---|---|---|
 | 无 Token、坏签名、过期、错 issuer、错 audience、错 typ | 401 | 身份凭证无效，返回标准 `WWW-Authenticate: Bearer` |
-| Token 有效但缺 scope、错门户职责、无业务权限、组织不允许 | 403 | 已识别身份，但无权执行目标操作 |
+| 已通过认证但未满足业务 Policy、无业务权限或组织不允许 | 403 | 已识别身份，但无权执行目标操作 |
 | 上游服务不可用 | 503 | 不得伪装成 401 或空数据 |
 | 合法查询没有业务记录 | 200 + 明确空集合/业务空态 | 不能用 mock 或固定空壳冒充成功 |
+
+本手册第 3 节示例将 scope 和门户职责放在授权 Policy，失败时返回 403。MDM 通过 `OnTokenValidated` 校验 `sys.api`、`portal`、`BusinessPortalAccess` 和 `PlantCode`，缺失时在认证阶段拒绝，受保护端点可返回 401。排查时区分这两层，不能凭状态码推断用户应重新登录。
 
 ### 2.4 Standard 会话与无感续作
 
@@ -238,15 +240,15 @@ Java/Spring、Node、Go 等资源服务器必须使用成熟 OIDC/JWT 库并完�
 ```text
 子应用注册 message listener
         ↓
-subapp-ready(requestId, capabilities)
+subapp-ready(requestId，payload 含 capabilities、lastContextVersion)
         ↓
 BP 校验 appName + 授权 registry + exact source/origin
         ↓
-bp-context-sync(accessToken, PlantCode, contextVersion)
+bp-context-sync(新的 requestId，payload 含 token、plantCode、contextVersion、reason)
         ↓
 子应用原子写入内存上下文
         ↓
-subapp-context-applied(requestId, contextVersion)
+subapp-context-applied(沿用同步的 requestId，payload 含 contextVersion、status=applied、capabilities)
         ↓
 允许发起第一笔业务 API
 ```
@@ -266,7 +268,7 @@ subapp-context-applied(requestId, contextVersion)
 1. 子应用在同一 contextVersion 第一次收到 401，向 BP 发送 `subapp-auth-error`。
 2. BP 调自身会话判活；有效则刷新/重发上下文，无效才结束业务槽。
 3. 一个 contextVersion 最多恢复一次。
-4. GET 是否重试由 BP/子应用协议显式决定；POST/PUT/PATCH/DELETE 默认不自动重放。
+4. 当前 Bridge V1 只恢复认证上下文，不自动重放原业务请求。
 5. 旧 contextVersion 的迟到 401 不得退出当前新会话。
 
 ## 5. 容器化标准
@@ -429,6 +431,8 @@ SYS OIDC主机覆盖文件是独立于SYS API源码SHA的受控运行配置：�
 
 前一次 Run 若在影响面选择或E2E前失败、取消或超时，下一次仅按`event.before`比较会漏掉上一失败提交的业务改动。此时必须以最近一次**通过部署态E2E的提交**为影响面基准，或对当前exact SHA显式传入上一失败提交完整的`affected_modules`定向重跑；只跑`@smoke`的绿色Run不得作为该批交付终态。
 
+首次接入或菜单变化时，按[菜单发布说明](subapp-menu-manifest-publish.md)核对目标 API 实际清单、扫描快照、确认发布、上线和授权。仅有扫描预览不会更新正式菜单。已有菜单未变时沿用现有入口。
+
 ### 7.2 后端契约触发消费者
 
 后端仓维护 `ci/contract-consumers.json`（名称可按项目约定），至少把以下路径视为消费契约：
@@ -562,7 +566,7 @@ SYS OIDC主机覆盖文件是独立于SYS API源码SHA的受控运行配置：�
 ## 12. 与旧标准的关系
 
 - [ADR-047 / Bridge V1](../decisions/ADR-047-bp-subapp-bridge-v1.md) 继续有效；本手册补充其 OIDC Token 格式、资源服务器和容器交付合同。
-- [子应用接入业务门户标准](subapp-onboarding-guide.md) 的 manifest、菜单、权限、路由、Bridge 和真实 BP E2E 继续有效；其中附录 M 的 `JYInfo/HS256 共享密钥`已由 ADR-049 取代。
+- [子应用接入业务门户标准](subapp-onboarding-guide.md) 的 manifest、菜单、权限、路由、Bridge 和真实 BP E2E 继续有效；附录 M 说明当前 SYS 验签与业务授权的区别。
 - [IIS 部署标准](cicd-onprem-iis-deploy-standard.md) 仅适用于尚未容器化的存量应用。应用完成本手册验收后必须退出 10.8 IIS 发布链。
 - [部署后 E2E 分层](../decisions/ADR-045-post-deploy-e2e-tiered-scoping-governance.md) 和[跨仓消费者触发](../decisions/ADR-046-cross-repo-contract-driven-e2e-trigger.md)继续作为 CI 门禁。
 
@@ -573,3 +577,4 @@ SYS OIDC主机覆盖文件是独立于SYS API源码SHA的受控运行配置：�
 | 2026-09-14 | 1.0 | 以 SYS/BP/MDM 实证形成跨产品组 OIDC、Bridge V1、10.28 容器、10.31 APISIX、定向 CI/E2E 与 JYInfo 退出标准 |
 | 2026-09-15 | 1.1 | 增加三门户独立登录与Standard业务4小时空闲续作、有界Refresh/同源再授权、子应用真实操作信号、主机身份覆盖文件对账及失败Run影响面继承 |
 | 2026-09-16 | 1.2 | 清理ADO Secret/双推旧口径；部署态E2E要求专用CI身份，CI终态默认通过Gitea API及Runner/部署主机CLI验真 |
+| 2026-12-13 | 1.3 | 区分认证与授权失败，校准 Bridge V1 同步字段及正式菜单发布步骤 |
