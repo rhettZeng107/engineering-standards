@@ -1,5 +1,7 @@
 # ADR-003: 编码工作流前后端路由(Codex 本体/前端 agent + dotnet/dba 后端 DB 路由)
 
+> 现行口径见 2026-07-05 修订及[工程标准](../standards/provider-neutral-ai-coding-harness-standard.md)。按当前运行时和授权分配任务，旧前端 CLI 路由和固定评审组合已停用。
+
 - **Status**: Accepted
 - **Date**: 2026-05-02 涛哥重新校准 → 2026-05-05 ADR 化回溯落地
 - **Decider**: 涛哥

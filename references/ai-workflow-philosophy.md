@@ -1,3 +1,12 @@
+# AI 工程工作流
+
+现行做法见[工程标准](../standards/provider-neutral-ai-coding-harness-standard.md)、[任务工作流](../decisions/ADR-039-standard-task-workflow.md)和[页面验收标准](../standards/page-change-acceptance-standard.md)。按已确认范围实施，保留原有能力，不把开发检查变成额外业务门槛。主会话负责一次最终差异自查及适用验证，独立评审按明确要求安排。发布顺序遵循项目当前的主仓、CI、部署验收和镜像规则。
+
+以下保留 2026-05-26 分享稿用于追溯。当时的客户端指令、Hook 数量、固定评审、双推和验收示例均不作为现行操作指引。
+
+<details>
+<summary>2026 年 5 月的历史分享稿</summary>
+
 # SYSV2 AI 工程工作流哲学 — 对外分享版
 
 > 一套把「人 + AI Agent」协作沉淀成**可执行机制**的软件工程方法论。
@@ -252,3 +261,5 @@ flowchart LR
 ---
 
 *本文档由仓库实证生成,可直接用于团队/公司内部分享。如需精简版(单页)或英文版,可再出。*
+
+</details>

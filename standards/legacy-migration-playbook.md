@@ -2,6 +2,7 @@
 
 > 决策依据:[ADR-028](../decisions/ADR-028-legacy-migration-baseline-two-step.md)(迁移基线与两步走)+ [ADR-014](../decisions/ADR-014-migration-refactor-workflow.md)(迁移轨工作流)。
 > 适用：老项目迁移改造；具体项目阶段、源分支与部署环境以最近 AGENTS 和当前 progress 为准，不以本文历史实例判断。
+> 按[编码业务边界](provider-neutral-ai-coding-harness-standard.md#business-constraints-during-implementation)核对等价性。保留已批准的能力与既有约束，不把相邻流程或相似字段的校验移植为新门槛。以最终差异和版本来源区分本轮增量与他人已有实现。
 > 配套：[frontend-ui-v2-standard.md](frontend-ui-v2-standard.md)（现行页面标准）、[frontend-ui-standard.md](frontend-ui-standard.md)（基础技术细则）、[subapp-onboarding-guide.md](subapp-onboarding-guide.md)。
 
 ---

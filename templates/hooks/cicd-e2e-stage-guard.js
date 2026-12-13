@@ -82,6 +82,10 @@ function runHook() {
 function runFullCheck(repoDir) {
   const root = findRepoRoot(repoDir) || path.resolve(repoDir || process.cwd());
   const candidates = ['azure-pipelines.yml', 'azure-pipelines.yaml'];
+  if (!candidates.some(c => fs.existsSync(path.join(root, c)))) {
+    process.stdout.write('[SKIP] 仅适用于 Azure Pipelines 配置，未验证 Gitea Actions 或部署结果。\n');
+    return;
+  }
   let failed = false;
   for (const c of candidates) {
     const p = path.join(root, c);

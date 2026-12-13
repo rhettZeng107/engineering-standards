@@ -11,7 +11,7 @@
    - 每个业务模块的真实页面用例必须带 `@module:<name>`；模块名与目录/影响映射完全一致。
    - 全菜单 `critical-render-walk` 仅供手工或周期性专项，不进入常规提交门禁。
 3. **配影响映射**:复制 `tier-config.example.json` 为 `pipeline-e2e/tier-config.json`，共享组件、service、router/routes.config 必须显式映射到直接消费模块；未知影响让 CI 失败并补映射，不准回退全菜单。
-4. **接 stage**:把 `templates/azure-pipelines-e2e-stage.snippet.yml` 接到前端 pipeline 的 `DeployTest` 之后,替换 `<E2E_TARGET>/<E2E_API>` 占位。
+4. **接入部署后验证**。按[现行 Gitea Actions 标准](../../standards/gitea-actions-onprem-container-cicd-standard.md)绑定同一提交和部署目标，运行定向 E2E。尚未迁移的 ADO 流水线使用 `templates/azure-pipelines-e2e-stage.snippet.yml`。
 
 ## 验证什么(断言)
 

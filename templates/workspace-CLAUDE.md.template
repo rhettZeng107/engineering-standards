@@ -1,3 +1,5 @@
+> **历史适配模板**。仅供已明确保留相应旧客户端的项目追溯。新建工作区使用 [AGENTS 模板](workspace-AGENTS.md.template)。下文涉及旧委派、评审或发布流程的说明不适用于当前工作流。
+
 # CLAUDE.md — <工作区名> 项目特化
 
 > **通用工作流**(三层文档 / Review / E2E 8 项核对 / 鉴权刚性 / SQL / Agent / 双推节奏 / 编码路由 / Teams 委托 等)**以 `~/.claude/CLAUDE.md` 为准,本文件不重复。**

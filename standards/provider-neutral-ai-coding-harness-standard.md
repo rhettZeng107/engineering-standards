@@ -52,12 +52,12 @@ flowchart TD
 
 This baseline is the cross-workspace default for enterprise AI coding work. Project-level `AGENTS.md` files may specialize commands, repositories, credentials, and validation surfaces, but should not redefine the core model.
 
-The 2026-09-07 workflow pilot is governed by [ADR-039](../decisions/ADR-039-standard-task-workflow.md): one complete business batch, one compact authoritative task record, and one final acceptance combining staged-diff self-review with valid verification evidence. Research, planning, coding and checking remain responsibilities, not separate ceremonies. Clarify business ambiguity; discover code facts directly. Keep the existing Astra High / Sol High routing and production boundaries.
+The 2026-09-07 workflow pilot is governed by [ADR-039](../decisions/ADR-039-standard-task-workflow.md): one complete business batch, one compact authoritative task record, and one final acceptance combining staged-diff self-review with valid verification evidence. Research, planning, coding and checking remain responsibilities, not separate ceremonies. Clarify business ambiguity; discover code facts directly. Respect the active runtime settings and production boundaries.
 
 | Layer | Default |
 |---|---|
 | Main session | Owns requirement framing, source-of-truth decisions, plan/spec approval, risk escalation, review synthesis, and final acceptance. |
-| Child execution | Uses Codex native multi-agent collaboration, CLI, `codex exec`, CI jobs, or bounded agents for implementation, logs, builds, tests, and structured audits. Provider-specific legacy team state is not a coordination source. |
+| Child execution | When authorized, uses Codex native multi-agent collaboration, CLI, `codex exec`, CI jobs, or bounded agents for implementation, logs, builds, tests, and structured audits. Provider-specific legacy team state is not a coordination source. |
 | Project instructions | Keep repo layout, commands, verification, and do-not rules near the code in `AGENTS.md`; avoid long SOPs. |
 | Standards | Keep cross-project principles, reusable gates, templates, and evaluation rules in `engineering-standards`. |
 | Skills | Keep repeated procedural workflows, especially migration, onboarding, BP auth/menu, CI triage, and harness audits. |
@@ -66,13 +66,12 @@ The 2026-09-07 workflow pilot is governed by [ADR-039](../decisions/ADR-039-stan
 
 ## Business Constraints During Implementation
 
-User decision, 2026-11-14: do not add extra prechecks, gates, or business interceptions while coding. Implement the agreed behavior with the basic constraints needed for correct data and the business flow.
+Implement the complete agreed behavior. Preserve existing capabilities and confirmed rules for permissions, organization and supplier scope, required data, amounts, state transitions, references and duplicate submission. Fix demonstrated defects within that contract.
 
-- Preserve confirmed rules such as valid references, organization and supplier scope, required fields, quantities, amounts, state transitions, and duplicate-submit consistency.
-- Do not invent additional eligibility checks, approvals, confirmations, prerequisite records, or submission blockers for speculative risk, audit convenience, future extensibility, or testing convenience.
-- Reuse existing checks only when their actual business purpose applies to the approved scope. A similar field or a rule in a reference system is not sufficient justification to copy its restriction.
-- If evidence reveals a necessary new restriction beyond the agreed contract, explain the concrete business problem and proposed behavior and obtain the user's decision before adding it.
-- Existing development verification and explicit authorization boundaries still apply; they must not become new product steps or extra user-facing blockers.
+- Without explicit approval, do not introduce, tighten, advance or copy a business restriction. Examples include new prechecks, required fields, length or format rules, eligibility filters, prerequisites, extra confirmations and approvals. A similar page or a reused component does not establish a requirement.
+- Check the effect on the existing operation. A disabled button, an extra synchronous lookup, an API rejection and a database constraint can all prevent previously valid work. Optional information that is pending, empty or unavailable must not block independent operations. Report genuine failures truthfully. Apply a required restriction only where the agreed action depends on it.
+- Use the existing impact analysis and final diff. For example, a missing reference value can require an empty display with selection and submission still available. A real authorization failure must still deny the protected action. Test the applicable behavior without creating new product steps to satisfy a development checklist.
+- If a new restriction seems necessary, explain the concrete problem, affected users/actions and trade-off. Get the user's decision before implementing it and continue independent work. Compare provenance and the final diff before removing an unintended addition. Preserve approved work and changes by others.
 
 ## Multi-Repo Preflight
 
@@ -109,13 +108,10 @@ Keep `.planning/codebase/` when a workspace already uses it. It is optional non-
 |---|---|
 | Deterministic discovery, LSP, build/test, formatting, hashes, manifests | Tools or scripts; do not spend higher model reasoning on deterministic checks. |
 | Small reversible work | Current main session directly; do not spawn only to lower model cost. |
-| Routine implementation, fixes, tests, docs and small config changes with clear boundaries | GPT-5.6 Sol High. Independent routine subtasks within complex work may use this route. |
-| Cross-repo contracts, architecture, DB/auth/production risk, migration completeness, external integration, difficult diagnosis, uncertain multi-step integration, global harness changes | GPT-6 Astra High. Judge complexity by dependencies and uncertainty, not file count. |
-| Luna | Not used for enterprise project work. |
+| Routine implementation, fixes, tests, docs and small config changes | Use the current session and configured profile. |
+| Contracts, architecture, DB, authentication, production, migration, difficult diagnosis or uncertain integration | Assess dependency and risk, verify independent evidence and preserve the approved scope. Use an explicitly selected profile when requested. |
 
-Build, test, LSP, DB, API, browser, E2E, and git evidence always outrank model judgment.
-
-The user's explicit model selection overrides these defaults. Keep ordinary CLI startup on Sol High and provide `astra` and `sol` profile files. An existing main session does not switch models because instructions or config files change: use the client model selector or an explicitly targeted bounded subagent. Omitted custom-agent settings inherit the parent; set both model and effort when assigning a different route. Do not silently substitute Terra or increase to xhigh/max/ultra. Keep context and compaction defaults from the actual CLI model catalog unless an evaluated workload justifies an override; API maximum context is not a CLI default.
+Model identifiers, effort and profile defaults belong to the active runtime configuration. Respect explicit choices. Do not change an existing session, context, compaction or effort settings to fit a workflow. Authorized child work inherits the parent by default. Do not reduce scope or verification based on model choice. Build, test, LSP, DB, API, browser and Git evidence outrank inference.
 
 ## Code Navigation
 

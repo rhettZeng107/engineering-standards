@@ -67,13 +67,13 @@ Deprecated   → 废弃但未被取代
 |---|---|---|---|---|---|
 | [ADR-001](../../SYSV2/docs/decisions/ADR-001-sys-authinfo-source-of-truth.md) | SYS_AuthInfo 为菜单/权限真理源,老 AuthInfo 表 DROP | Accepted | 2026-05-05 | 项目级(SYSV2) | SYSV2 |
 | [ADR-002](ADR-002-four-layer-doc-structure.md) | 四层文档结构(ADR / Spec / Plan / Tasks) | Accepted | 2026-05-05 回溯 | 跨项目 | 本仓 |
-| [ADR-003](ADR-003-coding-workflow-frontend-backend-split.md) | 编码工作流前后端硬切分 | Accepted | 2026-05-05 回溯 | 跨项目 | 本仓 |
+| [ADR-003](ADR-003-coding-workflow-frontend-backend-split.md) | 按任务风险分配编码工作，旧 Qwen 默认路由已停用 | Accepted | 2026-05-05 回溯 | 跨项目 | 本仓 |
 | [ADR-004](ADR-004-pm-view-business-scenario.md) | PM 视角 + 业务场景化作 spec/方案/E2E 兜底 | Accepted | 2026-05-05 回溯 | 跨项目 | 本仓 |
 | [ADR-005](ADR-005-customer-fresh-deploy-no-ops.md) | 客户全新部署语义,讨论阶段剔除运维维度 | Accepted | 2026-05-05 | 跨项目 | 本仓 |
 | [ADR-006](../../SYSV2/docs/decisions/ADR-006-subapp-cross-process-auth-ip-allowlist.md) | SubApp 跨进程鉴权采用 IP allowlist | Accepted | 2026-05-05 | 项目级(SYSV2) | SYSV2 |
 | [ADR-007](ADR-007-auth-4-rigidity.md) | 鉴权 4 条刚性 | Accepted | 2026-05-05 回溯 | 跨项目 | 本仓 |
 | [ADR-008](ADR-008-end-to-end-8-checks.md) | 端到端交付 8 项核对清单 | Accepted | 2026-05-05 回溯 | 跨项目 | 本仓 |
-| [ADR-009](ADR-009-claude-md-cheatsheet-distillation.md) | 全局 CLAUDE.md 精简到 cheatsheet 本质 | Accepted | 2026-05-05 | 跨项目 | 本仓 |
+| [ADR-009](ADR-009-claude-md-cheatsheet-distillation.md) | 历史指令精简原则，现行入口为 AGENTS.md | Accepted | 2026-05-05 | 跨项目 | 本仓 |
 | [ADR-010](../../SYSV2/docs/decisions/ADR-010-platform-spec-overrides-mdm-no-touch-app-center.md) | Platform spec 不动应用中心(MDM 路径切换 /srm/ → /MDM/) | Accepted | 2026-05-06 | 项目级(SYSV2) | SYSV2 |
 | [ADR-011](ADR-011-bp-business-portal-boundary.md) | BP 业务门户边界 | Accepted | 2026-05-07 | 跨项目 | 本仓 |
 | [ADR-012](ADR-012-subapp-onboarding-sop-enforcement.md) | SubApp Onboarding SOP 强制执行（认证与 iframe 消息条款由 ADR-047 取代） | Accepted | 2026-05-07 | 跨项目 | 本仓 |
@@ -88,29 +88,29 @@ Deprecated   → 废弃但未被取代
 | [ADR-021](ADR-021-harness-mechanization-lint-eval.md) | Harness 机制化 — Lint + Eval 双引擎 | Accepted | 2026-05-11 | 跨项目 | 本仓 |
 | [ADR-022](ADR-022-cicd-monitor-feedback.md) | CI/CD Monitor & Feedback 策略(主动 + 被动双轨) | Accepted | 2026-05-14 | 跨项目 | 本仓 |
 | [ADR-023](ADR-023-frontend-unified-4-standards.md) | 前端统一 4 标准 | Accepted | 2026-05-14 | 跨项目 | 本仓 |
-| [ADR-024](ADR-024-plan-e2e-tiered-cicd-handover.md) | Plan 落盘 E2E 分级 + CI/CD 接管全量回归 | Accepted | 2026-05-14 | 跨项目 | 本仓 |
+| [ADR-024](ADR-024-plan-e2e-tiered-cicd-handover.md) | 按影响验证页面和业务，部署态 CI 与独立全量巡检分开 | Accepted | 2026-05-14 | 跨项目 | 本仓 |
 | [ADR-025](ADR-025-project-map-adaptive-maintenance.md) | 项目地图自适应维护(Supersedes ADR-013) | Accepted | 2026-05-16 | 跨项目 | 本仓 |
 | [ADR-026](ADR-026-project-map-mechanisms-and-visible-prelude.md) | 项目地图新增 MECHANISMS 维度 + discuss 读图可见化 | Accepted | 2026-05-17 | 跨项目 | 本仓 |
 | [ADR-027](ADR-027-postmortem-layered-distillation.md) | 踩坑复盘 → 分层沉淀闭环机制 | Accepted | 2026-05-17 | 跨项目 | 本仓 |
 | [ADR-028](ADR-028-legacy-migration-baseline-two-step.md) | 老项目迁移基线与两步走(三层等价 DoD + STEP1/STEP2 解耦) | Accepted | 2026-05-18 | 跨项目 | 本仓 |
 | [ADR-029](ADR-029-workspace-governance-bootstrap.md) | 工作区治理三层模型与新工作区 bootstrap 模板 | Accepted | 2026-05-18 | 跨项目 | 本仓 |
 | [ADR-030](ADR-030-gsd-capability-fusion.md) | 选择性融合 GSD 能力到工作流(A 档 4 + B 档 4) | Accepted | 2026-05-18 | 跨项目 | 本仓 |
-| [ADR-031](ADR-031-workflow-auto-resume.md) | 工作流断点续作(进度文件 + socket 异常自动接续) | Accepted | 2026-05-20 | 跨项目 | 本仓 |
+| [ADR-031](ADR-031-workflow-auto-resume.md) | 依据项目权威入口和用户指令接续，历史检查点只作提示 | Accepted | 2026-05-20 | 跨项目 | 本仓 |
 | [ADR-032](ADR-032-frontend-ui-v2-standard-atlas.md) | 前端 UI V2 工程标准；2026-09-22 按 BP/MDM 视觉试点校准现行入口 | Accepted | 2026-05-21 | 跨项目 | 本仓 |
 | [ADR-033](ADR-033-governance-layering-and-reduction.md) | 治理分层金字塔 + 减法纪律 | Accepted | 2026-05-21 | 跨项目 | 本仓 |
 | [ADR-034](ADR-034-observability-apm-lite-standard.md) | APM-lite 应用层可观测体系工程标准 | Accepted | 2026-05-21 | 跨项目 | 本仓 |
-| [ADR-035](ADR-035-lsp-subclaude-gateway.md) | LSP Sub-Claude Gateway — Multi-repo workspace 的 LSP 使用模式 | Accepted | 2026-05-27 | 跨项目 | 本仓 |
+| [ADR-035](ADR-035-lsp-subclaude-gateway.md) | 同一解决方案按需使用 lsp-nav，跨仓核对实际符号与构建证据 | Accepted | 2026-05-27 | 跨项目 | 本仓 |
 | [ADR-036](ADR-036-code-review-mandatory-gate.md) | 提交前自查与验证，独立评审按需 | Accepted | 2026-09-07 修订 | 跨项目 | 本仓 |
 | [ADR-037](ADR-037-cross-stack-contract-lock-ownership.md) | 跨前后端契约锁定责任归属(本体锁,非 subagent) | Accepted | 2026-06-01 | 跨项目 | 本仓 |
 | [ADR-038](ADR-038-subapp-master-data-via-api-not-direct-table.md) | 子应用主数据消费 API 不直查共享表 + 业务重建 | Accepted | 2026-06-15 | 跨项目 | 本仓 |
-| [ADR-039](ADR-039-standard-task-workflow.md) | 标准任务工作流 — 6 阶段主线(调研→实证→判断→处理→检查→汇报) | Accepted | 2026-06-15 | 跨项目 | 本仓 |
+| [ADR-039](ADR-039-standard-task-workflow.md) | 按业务批次实现并即时验证，一次最终验收 | Accepted | 2026-06-15 | 跨项目 | 本仓 |
 | [ADR-040](ADR-040-cicd-onprem-iis-deploy-channel.md) | 自托管 Agent→内网 IIS 部署通道改用 MsDepSvc(弃 WMSvc 8172);配套 standards/cicd-onprem-iis-deploy-standard.md | Accepted | 2026-06-17 | 跨项目 | 本仓 |
-| [ADR-041](ADR-041-cross-workspace-autonomous-collab.md) | 跨工作区自治协作(文件载任务 + tmux 短触发注入 + 注入前判态);配套 `~/.claude/bin/cross-ws-send.sh` + workspace-bootstrap skill §6.3 | Accepted | 2026-06-18 | 跨项目 | 本仓 |
+| [ADR-041](ADR-041-cross-workspace-autonomous-collab.md) | 历史跨工作区协作机制，当前以项目任务记录和运行时授权为准 | Accepted | 2026-06-18 | 跨项目 | 本仓 |
 | [ADR-042](ADR-042-git-pull-before-push-team-collab.md) | Git 推送前必同步(pull --rebase before push)+ 禁裸 force(团队多人协作);配套 hook `core-git-pull-before-push-guard.js` | Accepted | 2026-06-18 | 跨项目 | 本仓 |
-| [ADR-043](ADR-043-onprem-server-ssh-ops.md) | On-Prem 部署服务器 SSH 运维通道(Claude 经机器级 SSH key 直连跑远程 PowerShell;弃 MCP/人工手贴);配套 standards/onprem-server-ssh-ops-standard.md + skill `onprem-server-ssh-ops` + templates/onprem-ssh-pubkey-install.ps1 | Accepted | 2026-06-18 | 跨项目 | 本仓 |
+| [ADR-043](ADR-043-onprem-server-ssh-ops.md) | 按项目授权使用部署主机 SSH 通道，核对身份、目标和命令结果 | Accepted | 2026-06-18 | 跨项目 | 本仓 |
 | [ADR-044](ADR-044-anthropic-methodology-alignment.md) | 对标 Anthropic 官方方法论 — 工作流哲学增补(G1 最简优先+subagent 克制 / G2 context 稀缺第一原则 / G3 harness 老化审计节律;衍生立项 G4 skill 化 progressive disclosure + G5 迁移轨 6 模式重构) | Accepted | 2026-06-18 | 跨项目 | 本仓 |
-| [ADR-045](ADR-045-post-deploy-e2e-tiered-scoping-governance.md) | 部署后 E2E 分层定级治理(替代人工测试)— 三层 L0 floor/L1 定向/L2 全量 + 改动路径自动定级 + 两个保险(L0 永远跑 / 判不准默认全量)+ 前后端全覆盖(后端 API-Health floor + 跨仓契约联动)+ E2E timeout≥60min;扩展 ADR-024 | Accepted | 2026-06-18 | 跨项目 | 本仓 |
-| [ADR-046](ADR-046-cross-repo-contract-driven-e2e-trigger.md) | 跨仓契约驱动的部署后 E2E 触发(后端改→触发消费前端 L1 定向)— 落地 ADR-045 §3;实证 ADO 2020+ 三机制后选 B(后端 pipeline 绿后 REST queue 受影响消费前端 + 传 affectedModules);consumers manifest 落后端仓;否决 A 声明式(过度触发/无定向)/ C UI(不可审计) | Accepted | 2026-06-18 | 跨项目 | 本仓 |
+| [ADR-045](ADR-045-post-deploy-e2e-tiered-scoping-governance.md) | 常规部署后 E2E 覆盖基础、修改页和直接关联项，未知影响补映射，全量巡检单列 | Accepted | 2026-06-18 | 跨项目 | 本仓 |
+| [ADR-046](ADR-046-cross-repo-contract-driven-e2e-trigger.md) | 跨仓契约触发受影响的消费端 E2E，按当前 CI 提供方执行 | Accepted | 2026-06-18 | 跨项目 | 本仓 |
 | [ADR-047](ADR-047-bp-subapp-bridge-v1.md) | BP 子应用认证桥 v1：BP 独占持久 JWT、ACK/版本化上下文、统一 401 判活与 N/N-1 迁移 | Accepted | 2026-07-14 | 跨项目 | 本仓 |
 | [ADR-048](ADR-048-app-family-multi-runtime-publishing.md) | 应用家族单身份多运行时发布：AppName 合并边界、原子聚合 manifest 与可逆回滚 | Accepted | 2026-07-14 | 跨项目 | 本仓 |
 | [ADR-049](ADR-049-mom-oidc-containerized-delivery.md) | MOM 子应用统一 OIDC 与容器化交付：SYS IdP、Discovery/JWKS、Bridge V1、10.28 容器、10.31 网关及退出 JYInfo/10.8 IIS | Accepted | 2026-09-14 | 跨项目 | 本仓 |

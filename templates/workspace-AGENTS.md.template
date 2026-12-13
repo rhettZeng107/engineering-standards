@@ -25,6 +25,7 @@
 
 - Task-triggered ADR/spec sources: <paths and when needed; not a mandatory history bundle>
 - Semantic navigation: <LSP/tool and solution, when relevant>
+- Preserve approved capabilities and constraints. Do not turn optional data into a prerequisite or introduce stricter behavior without approval.
 - Verification specialization: <project-specific checks; inherit review policy, do not add default reviewers>
 - Frontend UI, if applicable: <project theme tokens/components and real UI/E2E entry; inherit the UI V2 page standard without copying its rules>
 - Task records: <docs/tasks/YYYY-MM-DD-topic/ when needed; spec/plan/progress are not a mandatory bundle>

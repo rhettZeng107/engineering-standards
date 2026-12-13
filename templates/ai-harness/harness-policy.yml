@@ -88,15 +88,20 @@ project_map:
   refresh_requirements:
     - "preserve_unrelated_domains"
 
+business_constraints:
+  scope: "preserve_agreed_behavior_and_existing_authorization"
+  new_stricter_earlier_or_copied_restrictions: "explicit_approval"
+  optional_lookup_failure: "preserve_independent_actions"
+  evidence: "existing_impact_analysis_and_final_diff"
+
 model_routing:
   deterministic_work: "tools_or_scripts"
   small_reversible_work: "current_main_session"
-  ordinary_bounded_implementation_fixes_tests_docs_config: "gpt-5.6-sol_high"
-  complex_contract_architecture_db_auth_production_migration_integration_harness: "gpt-6-astra_high"
+  ordinary_bounded_implementation_fixes_tests_docs_config: "active_runtime_profile"
+  complex_contract_architecture_db_auth_production_migration_integration_harness: "active_runtime_profile_with_risk_based_verification"
   explicit_user_model_selection_wins: true
   agent_omitted_model_inherits_parent: true
   running_main_session_auto_switch: false
-  luna: "not_used_for_enterprise_project_work"
   runtime_evidence_overrides_model_judgment: true
 
 code_navigation:

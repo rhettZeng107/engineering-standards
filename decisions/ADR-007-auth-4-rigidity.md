@@ -1,5 +1,7 @@
 # ADR-007: 鉴权 4 条刚性(任一断 = 用户第一步就断)
 
+> BP 现行用户身份和服务间清单分别按[统一认证接入手册](../standards/subapp-onboarding-guide.md)的附录 M 和 C 执行。历史令牌传递示例不作为新接入依据。
+
 - **Status**: Accepted
 - **Date**: 2026-04 中 SYSV2 多次踩坑沉淀 → 2026-05-05 ADR 化回溯落地
 - **Decider**: 涛哥
@@ -44,7 +46,7 @@
 
 ### 例外(显式标注)
 
-- 跨进程 server-to-server 调用(如 SubApp manifest 拉取):`[AllowAnonymous]` + 替代鉴权(IP allowlist / mTLS) — 见 [ADR-006](ADR-006-subapp-cross-process-auth-ip-allowlist.md)
+- 跨进程 server-to-server 调用(如 SubApp manifest 拉取):`[AllowAnonymous]` + 替代鉴权(IP allowlist / mTLS) — 见 SYSV2 项目 [ADR-006](https://github.com/rhettZeng107/SYSV2-workspace/blob/master/docs/decisions/ADR-006-subapp-cross-process-auth-ip-allowlist.md)
 - 公共资源(LOGO / 公开图片):`[AllowAnonymous]` + 不带敏感字段
 - 其他例外必须显式 spec / ADR 拍板,不允许默默 `[AllowAnonymous]`
 
@@ -145,7 +147,7 @@ SRMV2 合同 spec(`2026-05-20-srm-contract-migration`)plan T0.2 Tier 3 拍板触
 - 项目级:`docs/standards/frontend-ui-standard.md`(前端 SSO 透传)
 - memory:`feedback_mvp_phase_workflow_downgrade.md`(合规深度独立 spec 边界)
 - memory:`feedback_code_reviewer_trigger_matrix.md`(鉴权敏感自动升档)
-- 例外 ADR:[ADR-006](ADR-006-subapp-cross-process-auth-ip-allowlist.md)(跨进程 IP allowlist 例外)
+- 例外 ADR:SYSV2 项目 [ADR-006](https://github.com/rhettZeng107/SYSV2-workspace/blob/master/docs/decisions/ADR-006-subapp-cross-process-auth-ip-allowlist.md)(跨进程 IP allowlist 例外)
 - 实证模板:`docs/superpowers/plans/_template-app-onboarding.md`
 
 ## History

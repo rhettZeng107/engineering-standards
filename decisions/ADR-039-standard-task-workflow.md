@@ -5,6 +5,8 @@
 - **Decider**: 涛哥
 - **Scope**: 跨项目(所有任务的通用执行骨架;统领已有正交工作流 ADR)
 
+> 2026-12-13 补充。实施和最终自查遵守[编码业务边界](../standards/provider-neutral-ai-coding-harness-standard.md#business-constraints-during-implementation)。不得将验收反例转成额外的产品限制。模型与推理强度由当前配置及用户选择决定。
+
 > 当前执行以本ADR的2026-10-07及2026-09-07修订与全局AGENTS.md为准。下文六阶段是逻辑职责，不要求六次文档、审批、评审或工具重复执行。
 
 ## 修订（2026-10-07）— 标准轨按真实业务链交付，项目设计源优先

@@ -1,3 +1,5 @@
+> **历史适配模板**。仅供已明确保留相应旧客户端的项目追溯。新建工作区使用 [AGENTS 模板](workspace-AGENTS.md.template)。下文涉及旧委派、评审或发布流程的说明不适用于当前工作流。
+
 # QWEN.md — <工作区名> 项目上下文(给 qwen CLI)
 
 > 本文件被 `qwen -y -p` 启动时自动读取,等同 CLAUDE.md 对 Claude 的作用。qwen 接前端 task 前必先读此文件理解项目结构、路由、约束。

@@ -1,24 +1,5 @@
 #!/usr/bin/env node
-/**
- * Subapp Frontend Guard — BP 子应用前端迁移/接入机械自检(ADR-012 SOP 修订段)
- *
- * 沉淀来源:SRMV2 Contract 迁移踩坑(每菜单同页 = 漏 postMessage 路由同步;
- * 执行/付款/模板网络异常 = service 漏 baseURL,dev proxy 兜底掩盖、production iframe 暴露)。
- *
- * 两种模式:
- *  1. Hook 模式(PostToolUse Edit/Write/MultiEdit,无参数 + stdin):
- *     编辑子应用前端关键文件(service / App / index / layout)后即时检查,缺失输出 stderr 警告(不 deny)。
- *  2. CLI 模式(node subapp-frontend-guard.js --check [repoDir]):
- *     全仓 4 项检查;有 FAIL 退出码非 0(可挂 CI / 验收前必跑)。
- *
- * 仅对「BP 子应用前端仓」生效(判定:仓内存在 public/menu-manifest*.json);非子应用仓静默跳过。
- *
- * 检查项:
- *   ① service baseURL 全覆盖(request.js 无默认 baseURL 时,每个 service 必须显式 baseURL/VITE_)
- *   ② postMessage 路由同步监听(addEventListener('message') + 'subapp-router-change')
- *   ③ 嵌入模式隐藏 chrome(层级感知:渲染外壳的 layout 必须同文件按 isEmbedded 门控,presence-only 不算)
- *   ④ E2E production-like(存在打 BP 8002 / 业务门户的验收脚本,非纯 localhost)
- */
+// BP 子应用静态检查。CLI 按适用范围检查，编辑事件只提示，不能证明实际授权或业务验收。
 'use strict';
 
 const fs = require('fs');
@@ -36,21 +17,21 @@ function findRepoRoot(startDir) {
   return null;
 }
 
-// menu-manifest 子应用(向 BP 发布菜单清单,如合同域)— ①②④ 契约检查的范围
+// 清单可以由构建脚本直接写入部署产物，无须在 public 下保留副本。
 function isSubAppRepo(repoRoot) {
   if (!repoRoot) return false;
-  const pubDir = path.join(repoRoot, 'public');
-  if (!fs.existsSync(pubDir)) return false;
-  try {
-    return fs.readdirSync(pubDir).some((f) => /^menu-manifest.*\.json$/i.test(f));
-  } catch (_) { return false; }
+  const pub = path.join(repoRoot, 'public');
+  if (fs.existsSync(pub) && fs.statSync(pub).isDirectory() && fs.readdirSync(pub).some(f => /^menu-manifest.*\.json$/i.test(f))) return true;
+  if (['mjs','cjs','js','ts'].some(ext =>
+    /menu-manifest/.test(read(path.join(repoRoot,'scripts','generate-manifest.' + ext))))) return true;
+  const bridge = read(path.join(repoRoot,'src','utils','bpSubAppBridge.mjs'));
+  return /subapp-ready/.test(bridge) && /\b(?:windowRef|window)\.parent\b/.test(bridge);
 }
 
 // Wujie 子应用(src 入口处理 __POWERED_BY_WUJIE__ / window.$wujie)— ③ 嵌入外壳门控的范围。
 // 采购域是 Wujie 子应用但不发布 menu-manifest,只靠 isSubAppRepo 会整体漏检(踩坑点)。
 function isWujieSubApp(repoRoot) {
   if (!repoRoot) return false;
-  if (isSubAppRepo(repoRoot)) return true;
   for (const p of ['src/index.jsx', 'src/index.js', 'src/index.tsx', 'src/main.jsx', 'src/main.js', 'src/main.tsx']) {
     const c = read(path.join(repoRoot, p));
     if (/__POWERED_BY_WUJIE__|window\.\$wujie/.test(c)) return true;
@@ -104,12 +85,25 @@ function checkServices(repoRoot) {
   return { skip: false, missing };
 }
 
+function routingEvidence(repoRoot) {
+  const files = listFiles(path.join(repoRoot,'src'), ['.js','.jsx','.mjs','.cjs','.ts','.tsx','.mts','.vue']);
+  const result = {listener:false, route:false, ready:false, sync:false, applied:false};
+  for (const file of files) {
+    if (/(?:^|[/\\])(?:__tests__|__mocks__|tests?|fixtures)(?:[/\\])|\.(?:test|spec|stories)\./i.test(file)) continue;
+    const c = read(file).replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|\s)\/\/[^\n]*/gm,'');
+    result.listener ||= /addEventListener\s*\(\s*['"]message['"]/.test(c);
+    result.route ||= /['"]bp-route-sync['"]/.test(c);
+    result.ready ||= /['"]subapp-ready['"]/.test(c);
+    result.sync ||= /['"]bp-context-sync['"]/.test(c);
+    result.applied ||= /['"]subapp-context-applied['"]/.test(c);
+    if (Object.values(result).every(Boolean)) break;
+  }
+  return result;
+}
+
 function checkPostMessageRouter(repoRoot) {
-  const files = listFiles(path.join(repoRoot, 'src'), ['.js', '.jsx', '.ts', '.tsx']);
-  return files.some((f) => {
-    const c = read(f);
-    return /addEventListener\s*\(\s*['"]message['"]/.test(c) && /subapp-router-change/.test(c);
-  });
+  const {listener,route}=routingEvidence(repoRoot);
+  return listener && route;
 }
 
 // 文件是否渲染应用自带外壳(antd Header+Sider 或 退出登录组件)
@@ -126,7 +120,7 @@ function hasEmbeddedGate(content) {
 
 // 找 layout 文件(按路径/文件名含 layout 收敛,避免误伤业务卡片里的小 Header)
 function findLayoutFiles(repoRoot) {
-  const files = listFiles(path.join(repoRoot, 'src'), ['.js', '.jsx', '.ts', '.tsx']);
+  const files = listFiles(path.join(repoRoot, 'src'), ['.js', '.jsx', '.ts', '.tsx', '.mjs', '.vue']);
   return files.filter((f) => {
     const norm = f.replace(/\\/g, '/');
     return /\/layout[/.]/i.test(norm) || /layout/i.test(path.basename(f));
@@ -151,14 +145,14 @@ function checkEmbedChrome(repoRoot) {
 }
 
 function checkE2EProd(repoRoot) {
-  const e2eDir = path.join(repoRoot, 'e2e');
-  if (!fs.existsSync(e2eDir)) return { hasBpE2E: false, prodOk: false };
-  const files = listFiles(e2eDir, ['.spec.js', '.spec.ts']);
-  const bpFiles = files.filter((f) => /:8002|业务门户|BpApps|逐菜单|BP /.test(read(f)));
-  if (bpFiles.length === 0) return { hasBpE2E: false, prodOk: false };
-  // 有 BP 验收脚本且引用了非 localhost 的 IP/域名
-  const prodOk = bpFiles.some((f) => /https?:\/\/(?!localhost|127\.0\.0\.1)/.test(read(f)));
-  return { hasBpE2E: true, prodOk };
+  const files = ['pipeline-e2e', 'e2e'].flatMap(dir =>
+    listFiles(path.join(repoRoot,dir), ['.js','.mjs','.ts','.mts']));
+  // A shell-only test, a comment about BP or a port number is not an embedded entry.
+  const sources = files.map(f => read(f).replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|\s)\/\/[^\n]*/gm,''));
+  const hasBpE2E = sources.some(c => /BpApps|\/bp\/|E2E_BP|businessportal/i.test(c))
+    && sources.some(c => /frameLocator\s*\(|contentFrame\s*\(|\.frame\s*\(|iframe/.test(c));
+  const prodOk = sources.some(c => /https?:\/\/(?!localhost|127\.0\.0\.1)|E2E_(?:BP|TARGET)/.test(c));
+  return {hasBpE2E, prodOk};
 }
 
 // ---------- CLI 全仓检查 ----------
@@ -167,16 +161,16 @@ function runFullCheck(repoDir) {
   const menuSubApp = isSubAppRepo(repoRoot);
   const wujieSubApp = isWujieSubApp(repoRoot);
   if (!menuSubApp && !wujieSubApp) {
-    console.log('[subapp-guard] 非 BP / 非 Wujie 子应用前端仓,跳过。');
+    console.log('[subapp-guard] SKIP 未识别子应用入口，未检查。');
     process.exit(0);
   }
   const fails = [];
   const warns = [];
 
-  // ③ 嵌入外壳门控 —— 任何 Wujie 子应用都查(采购无 menu-manifest 但仍是 Wujie 子应用)
+  // ③ 同时兼顾旧宿主的嵌入外壳。
   const embed = checkEmbedChrome(repoRoot);
   if (!embed.ok) {
-    fails.push('③ layout 渲染了自带外壳(Header/Sider/退出登录)却缺 embedded 门控 — BP 嵌入时双层外框 + 空 Sider 留白 + 多余退出登录:\n   - ' + embed.offenders.join('\n   - ') + '\n   修:照 AI.REACT.SRM.Contract.2/src/layout/index.jsx 的 isEmbedded 模式,嵌入时不渲染 Header/Sider/Logout');
+    fails.push('③ layout 渲染了自带外壳，未识别嵌入态控制，请核对实际布局。\n   - ' + embed.offenders.join('\n   - ') + '\n   修:照 AI.REACT.SRM.Contract.2/src/layout/index.jsx 的 isEmbedded 模式,嵌入时不渲染 Header/Sider/Logout');
   }
 
   // ①②④ service/router/E2E 契约 —— menu-manifest 子应用才查
@@ -185,19 +179,23 @@ function runFullCheck(repoDir) {
     if (!svc.skip && svc.missing.length) {
       fails.push(`① service 漏 baseURL(request.js 无默认 baseURL,以下 service 未显式指向后端):\n   - ${svc.missing.join('\n   - ')}`);
     }
-    if (!checkPostMessageRouter(repoRoot)) {
-      fails.push("② 缺 postMessage 路由同步监听(addEventListener('message') + 'subapp-router-change')— BP 点菜单将停在同一页");
+    const bridge = routingEvidence(repoRoot);
+    if (!bridge.listener || !bridge.route) {
+      fails.push('② 未检出 Bridge V1 message 监听及 bp-route-sync 路由处理。请核对实际入口或共享桥实现。');
+    } else {
+      console.log('② 检出 message 监听与 bp-route-sync，仍须验证实际菜单跳转和上下文握手。');
+      if (!bridge.ready || !bridge.sync || !bridge.applied) warns.push('握手消息证据不完整，核对共享桥和运行时 ACK。');
     }
     const e2e = checkE2EProd(repoRoot);
-    if (!e2e.hasBpE2E) warns.push('④ 无 BP 验收 E2E 脚本(应有真实 BP iframe 逐菜单验收)');
-    else if (!e2e.prodOk) warns.push('④ BP 验收 E2E 只打 localhost(应 production-like,禁 dev proxy 假通过)');
+    if (!e2e.hasBpE2E) warns.push('④ 本目录未识别 BP iframe 验收场景，请核对实际部署态测试入口和受影响页面。');
+    else if (!e2e.prodOk) warns.push('④ 静态代码无法确认部署态目标，请核对流水线注入的地址与实际结果。');
   }
 
   console.log(`\n=== Subapp Frontend Guard: ${path.basename(repoRoot)} ===`);
-  if (fails.length === 0 && warns.length === 0) { console.log('✅ 全部通过(① service baseURL ② postMessage 路由 ③ 嵌入 chrome ④ E2E production)'); process.exit(0); }
+  if (fails.length === 0 && warns.length === 0) { console.log('适用静态检查未发现问题，运行态仍须按实际影响验证。'); process.exit(0); }
   fails.forEach((f) => console.log('❌ ' + f));
   warns.forEach((w) => console.log('⚠️  ' + w));
-  console.log('\n参见 ADR-012 修订段 + standards/subapp-onboarding-guide.md v1.2 + subapp-migration-checklist.md');
+  console.log('\n参见 standards/subapp-onboarding-guide.md 附录 O 和 templates/subapp-migration-checklist.md');
   process.exit(fails.length ? 2 : 0);
 }
 
@@ -222,20 +220,19 @@ function runHook() {
     if (menuSubApp && /\/src\/service\/[^/]+\.(js|ts)$/.test(norm) && !hasDefaultBaseURL(repoRoot)) {
       if (serviceMissingBaseURL(read(filePath))) {
         msgs.push(`service ${path.basename(filePath)} 的 request 调用疑似漏 baseURL(request.js 无默认 baseURL)。`);
-        msgs.push('  dev proxy 会兜底掩盖,production iframe 必报「网络异常」。补 baseURL: import.meta.env.VITE_Url(参考 purchase.js)。');
+        msgs.push('  核对共享请求实例和部署态 API 路径，已由公共层处理时不重复配置。');
       }
     }
-    if (menuSubApp && (/\/src\/(App|index|main)\.(jsx?|tsx?)$/.test(norm) || /react-router/.test(norm))) {
+    if (menuSubApp && (/\/src\/(App|index|main)\.(jsx?|tsx?)$/.test(norm) || /react-router|bpSubAppBridge/i.test(norm))) {
       if (!checkPostMessageRouter(repoRoot)) {
-        msgs.push("子应用缺 postMessage 路由同步监听('subapp-router-change')— BP 点菜单会停在同一页。");
-        msgs.push('  在 React Router 内挂监听桥(参考 MDM App.jsx / SubAppRouterBridge.jsx)。');
+        msgs.push('未检出 Bridge V1 message 监听及 bp-route-sync，请核对实际子应用或共享桥入口。');
       }
     }
     // 编辑 layout 文件 → 查是否渲染外壳却缺 embedded 门控
     if (/\/layout[/.]/i.test(norm) || /layout[^/]*\.(jsx?|tsx?)$/i.test(path.basename(filePath))) {
       const c = read(filePath);
-      if (!/embedded-gated-by-parent/.test(c) && rendersChrome(c) && !hasEmbeddedGate(c)) {
-        msgs.push('layout 渲染了自带外壳(Header/Sider/退出登录)却缺 embedded 门控 — BP 嵌入会双层外框 + 留白 + 多余退出登录。');
+      if (rendersChrome(c) && !checkEmbedChrome(repoRoot).ok) {
+        msgs.push('layout 可能重复渲染自带外壳，请核对嵌入态的实际布局。');
         msgs.push('  照 AI.REACT.SRM.Contract.2/src/layout/index.jsx 的 isEmbedded 模式:嵌入时不渲染 Header/Sider/Logout。');
       }
     }
@@ -247,10 +244,10 @@ function runHook() {
 }
 
 // ---------- 入口 ----------
-if (process.argv.includes('--check')) {
+if (require.main === module && process.argv.includes('--check')) {
   const idx = process.argv.indexOf('--check');
   runFullCheck(process.argv[idx + 1] || process.cwd());
-} else {
+} else if (require.main === module) {
   runHook();
 }
 

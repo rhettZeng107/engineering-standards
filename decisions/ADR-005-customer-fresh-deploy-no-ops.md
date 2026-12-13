@@ -108,7 +108,7 @@
 - memory:`feedback_sql_dba_default.md`(测试库 DDL 免确认)
 - memory:`feedback_refactor_over_new.md`(测试库脏数据可清)
 - memory:`feedback_mvp_phase_workflow_downgrade.md`(合规独立 spec 例外)
-- 实证案例:[ADR-001](ADR-001-sys-authinfo-source-of-truth.md)(老 AuthInfo 测试库 DROP 自由)
+- 实证案例:SYSV2 项目 [ADR-001](https://github.com/rhettZeng107/SYSV2-workspace/blob/master/docs/decisions/ADR-001-sys-authinfo-source-of-truth.md)(老 AuthInfo 测试库 DROP 自由)
 
 ## History
 

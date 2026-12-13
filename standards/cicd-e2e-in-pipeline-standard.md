@@ -2,7 +2,7 @@
 
 > 决策依据:ADR-024(Plan E2E 分级 + CI/CD 接管,修订段确立本标准为硬基线)+ ADR-022(CICD 监控)+ ADR-027(复盘分层蒸馏)+ **ADR-045(部署后 E2E 分层定级治理,§7)**。日常页面改动的本机主门、真实数据和完成定义见[页面变更轻量验收标准](page-change-acceptance-standard.md)。
 > 模板:`templates/pipeline-e2e/`；Gitea主交付链见[Gitea Actions内网容器CI/CD标准](gitea-actions-onprem-container-cicd-standard.md)，`templates/azure-pipelines-e2e-stage.snippet.yml`仅供尚未迁移的ADO历史流水线。
-> 钩子:`templates/hooks/cicd-e2e-stage-guard.js`(前端 pipeline 缺 E2E_Verify stage 即警示)。
+> 旧 ADO 专用检查 `templates/hooks/cicd-e2e-stage-guard.js` 仅识别 Azure YAML。Gitea 以当前工作流与实际 Run、Jobs 和部署态测试结果为准。
 > 由来:SYSV2 MDM pipeline(已含 E2E_Verify Stage 3)+ SRMV2 部署 10.8 踩坑(抄了无 E2E 的样板 → CI 绿 + dev render OK,但 prod build 上 10 个菜单点开即崩)。
 
 ## 1. 硬基线:前端部署 pipeline 必含三段
@@ -53,8 +53,7 @@ Stage 1 Build  →  Stage 2 DeployTarget  →  Stage 3 E2EVerify
 
 ## 5. 落地(新前端仓)
 
-见 `templates/pipeline-e2e/README.md` 3 步:拷骨架 → 改 spec(login + 路由)→ 接 stage snippet。
-`bootstrap-workspace.sh` / `workspace-CLAUDE.md.template` 已引用本标准,新工作区自动提示 scaffold。
+按[前端流水线模板](../templates/pipeline-e2e/README.md)准备骨架、真实页面用例、影响映射和部署后验证。新工作区按 [AGENTS 模板](../templates/workspace-AGENTS.md.template)登记项目入口。只有尚未迁移的 ADO 流水线才使用其专用阶段片段。
 
 ## 6. 自查清单(部署交付前)
 

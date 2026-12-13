@@ -194,16 +194,11 @@ app.UseRequestLocalization(new RequestLocalizationOptions {
 });
 ```
 
-### 4.3 跨子域 Cookie 同步
+### 4.3 门户与子应用的语言偏好
 
-子应用(wujie / iframe)与主应用共享语言:
+沿用项目现有语言来源，核实宿主、子应用和 API 的实际语言选择。检查静态语言文件由子应用自己的部署路径提供。切换语言后从真实菜单进入并验证目标文案。
 
-```js
-// 设置 lng cookie 在父域生效,子应用读取
-document.cookie = `lng=${lang};path=/;domain=.example.com;max-age=31536000`;
-```
-
-后端通过 `Accept-Language` 头或 `Cookie['lng']` 解析 `CultureInfo.CurrentUICulture`。
+仅在已有项目明确采用语言 Cookie 时核对其作用域。不要为了接入 BP 新建跨域 Cookie 或将认证凭据当作语言设置传递。语言头与后端文化选项按目标服务现有约定验证。
 
 ---
 
@@ -288,7 +283,7 @@ document.cookie = `lng=${lang};path=/;domain=.example.com;max-age=31536000`;
 
 ### 7.2 plan / 落盘阶段
 
-派 qwen / dotnet-developer 时,prompt 必须显式包含:
+按以下范围实现和核对本次涉及的文案。
 
 ```
 **范围硬约束**(参见 engineering-standards/standards/frontend-i18n-standard.md):
@@ -296,9 +291,9 @@ document.cookie = `lng=${lang};path=/;domain=.example.com;max-age=31536000`;
 ❌ 绝对禁止 t():record.xxx 用户输入字段值 / map(item => item.name) 业务字段 / dataIndex 数据
 ```
 
-### 7.3 code-reviewer 收尾
+### 7.3 最终核对
 
-`code-reviewer` 审查 i18n 落盘时,严格按本标准 §5 检查清单出具 HIGH/MED/LOW 报告。
+主会话结合最终差异按第 5 节检查适用项，独立评审遵循当前评审规则。
 
 ---
 
@@ -311,7 +306,7 @@ document.cookie = `lng=${lang};path=/;domain=.example.com;max-age=31536000`;
 
 ## 9. 配套引用
 
-- 上游决策:ADR-020(候选)— 前端中英 i18n 范围边界
+- 上游决策:[ADR-020](../decisions/ADR-020-frontend-i18n-scope-boundary.md)— 前端中英 i18n 范围边界
 - 页面工程标准：[`frontend-ui-v2-standard.md`](frontend-ui-v2-standard.md)；antd 5 / ProTable 与 i18n 基础细则：[`frontend-ui-standard.md`](frontend-ui-standard.md)
-- 工程标准:[`subapp-onboarding-guide.md`](subapp-onboarding-guide.md)— 子应用接入手册(wujie 跨子域 Cookie 同步)
+- 工程标准:[`subapp-onboarding-guide.md`](subapp-onboarding-guide.md)— 子应用接入手册附录 N（语言文件自托管）
 - SYSV2 实证:`docs/superpowers/specs/2026-05-10-frontend-i18n-zh-en-default/spec.md`(v3 完整方案)

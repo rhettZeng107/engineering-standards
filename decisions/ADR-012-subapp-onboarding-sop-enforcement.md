@@ -33,7 +33,11 @@
 
 > **2026-07-14 适用性说明**：本 ADR 保持 Accepted，但以下实现条款已由 ADR-047 `BpSubAppBridge v1` 明确取代：原第 1 项的 `BrowserRouter + wujie sync` 实现限定、原第 3 项的 Wujie/localStorage token 链、原第 7 项的 “UI 经 BP wujie 加载”实现措辞、2026-05-21 修订第 9 项的旧 `subapp-router-change`/`plant-changed` 无版本消息，以及子应用直接处理 401 的做法。继续有效的是 manifest/IP allowlist、SPA 路由可达、service baseURL、构建产物、嵌入 chrome、antd 规范与真实 BP 逐菜单 E2E 目标；其现行实现以接入手册 v2 和 ADR-047 为准。历史内容保留用于解释迁移原因，不得作为新接入终态。
 
-**一句话**:**子应用接入手册 = 准入 SOP 强约束**;子应用必须用 **BrowserRouter**(配 wujie sync=true)、必须实现 manifest API、必须 IP allowlist 跨进程鉴权;**MDM 作为参考实现先按 SOP 改造**(HashRouter → BrowserRouter)。
+**现行执行**。按[发布总纲](../standards/subapp-bp-release-pipeline-standard.md)和[接入手册](../standards/subapp-onboarding-guide.md)执行认证、路由、菜单快照发布和按影响验收。静态扫描只能发现部分问题，跳过或命中旧消息均不证明 V1 生效。
+
+### 早期实现（历史对照）
+
+**原决策**:**子应用接入手册 = 准入 SOP 强约束**;子应用必须用 **BrowserRouter**(配 wujie sync=true)、必须实现 manifest API、必须 IP allowlist 跨进程鉴权;**MDM 作为参考实现先按 SOP 改造**(HashRouter → BrowserRouter)。
 
 **详细**:
 

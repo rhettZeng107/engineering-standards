@@ -29,7 +29,7 @@ engineering-standards/
 ├── learning/            # 工程方法学习材料
 ├── references/          # 可复用参考实现与组件
 ├── standards/           # 工程标准 — 怎么做(20 篇)
-├── templates/           # 可复制模板(CLAUDE.md / CICD / web.config / controller…)
+├── templates/           # 可复制模板(AGENTS.md / CICD / web.config / controller…)
 └── tools/               # 可执行工具(lsp-nav / migration-fanout / migration-audit)
 ```
 

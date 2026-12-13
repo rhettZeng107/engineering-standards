@@ -4,17 +4,21 @@
 - **Date**: 2026-06-18
 - **Decider**: 涛哥
 - **Scope**: 跨工作区(SYSV2 / SRMV2 / TPMV2 / MESV* / WMS / EAM 等所有 brownfield 工作区的前后端 CI 发布)
-- **扩展**: [ADR-024](ADR-024-plan-e2e-tiered-cicd-handover.md)(E2E 分级 + CI 接管)+ [ADR-022](ADR-022-cicd-monitoring.md)(CICD 监控)
+- **扩展**: [ADR-024](ADR-024-plan-e2e-tiered-cicd-handover.md)(E2E 分级 + CI 接管)+ [ADR-022](ADR-022-cicd-monitor-feedback.md)(CICD 监控)
 
 ---
 
-## Context(背景)
+## 当前执行口径
+
+按 2026-09-13 修订和[页面验收标准](../standards/page-change-acceptance-standard.md)执行。常规 CI 跑基础用例、改动页和直接关联项。共享层按显式映射展开，影响未知时修正映射。全量巡检只在独立计划、周期任务或明确点名时运行。
+
+## 历史背景和修订记录
 
 - **诉求**(涛哥 2026-06-18):CI 部署后 E2E 要**替代人工测试**;首发模块全量逐页体检、日常增量只测受影响面(省时间)、异常走 CI 自愈自治修。
 - **张力**:纯选择性测试(只测受影响点)省时间,但**容易 under-scope 漏跨切面回归** —— 共享组件/i18n/路由「小改」blast radius 是整站(正是 ADR-024 要堵的那批坑)。
 - **现状盘点**(跨工作区普查):三层所需方法**基本已有**,缺「定级编排」把它们组织起来 —— 前端 boot/quality/i18n-mix(L0 料)、SRM Buyer `m03-batch*` 模块级 spec(L1 先例)、SRM/TPM menu-walk(L2 骨架);后端仅 SYS 有单测、TPM 有 API-Health Verify,**多数后端无 post-deploy 验证**。
 
-## Decision(决策)
+## 2026-06 原决策（范围选择已由 9 月修订取代）
 
 **一句话**:部署后 E2E 走**三层 + 改动路径自动定级**,用「永远跑的廉价 floor + 判不准默认全量」让选择性变安全,既省日常又不漏跨切面回归;前后端全覆盖,异常接 CI 自愈。
 
@@ -82,7 +86,7 @@
 3. **首发逐页真正落点 = 后端 manifest publisher + 跨仓触发**:后端 `wwwroot/menu-manifest.json` committed,后端 deploy git-diff 出新 Path = 首发 → 后端 L2 + 经前后端契约关联(本 ADR Decision 第3条/spec §5)触发消费前端 L2。并入后端 floor + P4 实施,不在前端 pipeline 重复。
 
 ## References
-- [ADR-024](ADR-024-plan-e2e-tiered-cicd-handover.md) / [ADR-022](ADR-022-cicd-monitoring.md) / [ADR-037](ADR-037-cross-stack-contract-lock-ownership.md)
+- [ADR-024](ADR-024-plan-e2e-tiered-cicd-handover.md) / [ADR-022](ADR-022-cicd-monitor-feedback.md) / [ADR-037](ADR-037-cross-stack-contract-lock-ownership.md)
 - 标准:`standards/cicd-e2e-in-pipeline-standard.md`
 - Spec:`SYSV2/docs/superpowers/specs/2026-06-18-post-deploy-e2e-tiered-scoping/spec.md`
 - 自愈:`docs/ops/cicd-self-heal-sop.md`
@@ -119,7 +123,7 @@ TPM 前端 `feature/vite` 先落地(dev/feature 分支,未上 master/生产,跨�
 
 全菜单走查保留为手工点名、独立计划或周期性健康巡检，使用单独的触发参数和结果记录；它不属于某次业务提交的完成门禁，不能用其结果替代本批影响面验收。此前“首发/共享层/判不准自动 L2”及“夜间 L2 是 per-push 封顶前提”的规则由本修订取代；后端 API-Health floor、真实 BP 入口、错误路径和跨仓 `affectedModules` 定向触发继续保留。
 
-### 实证 vs 假设(ADR-015)
+### 6 月原方案的实证与假设（历史记录）
 
 - **[实证]** `tier-decide --self-test` 25 过(封顶/forceFull 豁免/判不准保留模块 grep/非法 maxTier 不封顶)/ `playwright.config` + `azure-pipelines.yml` 语法 OK / architect + code-reviewer 双 CR **APPROVE 0 HIGH**(限定「4 修正点全落实、保险①无损」范围)。注:#2 首发豁免 / #4 retries:1 为 CR **后**回修(响应 code-reviewer findings / architect MED-2),以 self-test 25 过为据,未经 reviewer 单独复审。
 - **[假设/风险]** 夜间 L2 兜底有效性 = 依赖上方 MED-1 配套接上;未接则弱化保险②无真兜底(architect 核心判断:「白天提速了、晚上安全网没挂钩」)。
