@@ -151,13 +151,11 @@ MDM 的 `MenuController` 从 `wwwroot/menu-manifest.json` 读取生产清单。�
 - 校验 scope 含 `sys.api`、`portal=business`、`BusinessPortalAccess=true`、非空 `PlantCode`。声明名大小写准确。显式提交的组织与授权上下文一致，后端保留原业务权限和数据范围校验。
 - 凭据无效为 401，已认证但业务权限不足为 403。MDM 在 `OnTokenValidated` 内检查业务槽、scope 和工厂声明，缺失时认证失败。排错按各资源服务器实际执行阶段判断。日志不输出访问令牌、Cookie 或 Authorization 头。
 
-### 附录 N. 子应用 i18n locale 自托管(中英混杂防坑)
+### 附录 N. 子应用自托管语言文件
 
-> 2026-06-18 TPM 沉淀。子应用 `i18next-http-backend` 的 `loadPath` 必须指**自己 base**(`import.meta.env.BASE_URL`,如 `/sub-tpm/`)+ **自带 locale 文件**(`public/plugins/i18next/locales/{zh-CN,en-US}/<ns>.json` 随 build 进 dist)。
+使用 `i18next-http-backend` 的子应用将语言文件随前端一起构建，`loadPath` 使用自身部署路径（Vite 中为 `import.meta.env.BASE_URL`）。例如 MDM 的资源目录为 `public/plugins/i18next/locales/`。指向门户的 `/Static` 可能返回入口 HTML，导致页面直接显示翻译键。
 
-**反模式**:loadPath 指 BP 门户 `/Static` —— 门户**不服务**任何子应用 locale,返 SPA fallback HTML(非 JSON)→ i18next 解析失败 → **所有 `t()` key 裸显**(硬编码中文部分正常 = 中英混杂)。TPM 首落地即栽于此(状态过滤 `common.all`/`enable`/`disable` 裸显)。
-
-**验收**:部署后 `curl <base>/plugins/i18next/locales/zh-CN/<ns>.json` 必须 `content-type: application/json`(返 `text/html` = 没服务到);SPA `web.config` rewrite 须 `{REQUEST_FILENAME} IsFile negate=true` 放行真实文件 + `.json` MIME。E2E 加 i18n 视觉校验(截图核中文 value,ADR-024 ⑥;Playwright 跨 iframe 读文本不可靠)。详 `frontend-i18n-standard` §4.1 + §6.5。
+从实际网关地址读取对应语言文件，核对响应为 JSON。在 BP 的目标 iframe 内检查真实文案。容器和网关检查静态资源路径及 SPA 回退规则。只有存量 IIS 部署才检查 `web.config` 的文件放行和 MIME 设置。参见[国际化标准](frontend-i18n-standard.md)第 4.1、6.5 节。
 
 ---
 
@@ -207,7 +205,7 @@ APS 历史案例（2026-07-15）：`AppName=aps`、门户根“APS高级计划�
 
 #### O.4 发布验收硬门
 
-> 上述 APS 案例仅代表当时的功能验证。当前验收应覆盖下列业务场景及步骤 10 的异常和恢复路径。
+> 上述 APS 案例仅代表当时的功能验证。首次接入或完整迁移覆盖下列场景及步骤 10 的异常和恢复路径。日常变更按步骤 10 验证受影响范围，复用未变化的接入证据。
 
 - DB：同一 `AppName` 只有一个 active/online `SYS_SubApp`；按组织、用户和展示标记核对清单与可见菜单；授权仅复制给已有家族模块权限的账号/组织组合，不默认扩大范围。
 - API：使用同一枚 plant-scoped BP JWT，分别访问每个业务后端的 `[Authorize]` 端点并断言 200；无 token 401，PlantCode 不一致 403。
