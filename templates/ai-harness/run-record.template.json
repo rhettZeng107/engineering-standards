@@ -141,6 +141,16 @@
     }
   ],
   "qualityMetrics": {
+    "delivery": {
+      "firstAcceptance": null,
+      "productFixCycles": null,
+      "omissions": null,
+      "extraRestrictions": null,
+      "postDeployDefects": null,
+      "observedThrough": null,
+      "requirementsAt": null,
+      "acceptedCommitAt": null
+    },
     "primaryReview": {
       "firstPass": "true|false|not_applicable|unknown",
       "criticalFound": 0,

@@ -1,64 +1,48 @@
 # 跨工作区 AI Coding Harness Eval
 
-> 跨项目 agent 输出质量量化引擎。配套 [ADR-021](../decisions/ADR-021-harness-mechanization-lint-eval.md)。
+> 按 [ADR-039](../decisions/ADR-039-standard-task-workflow.md) 观察真实业务批次。月度复盘复用现有证据，默认只读。专项评测另按委托执行，不自动调用模型、切换档位或启动对比试验。
 
-## 目的
+## 使用入口
 
-- 月度量化「AI coding workflow 改动是否真生效」(不是 SWE-bench 通用基准)
-- 用数据替代凭感觉,让治理决策(AGENTS / ADR / skill / hook / automation / model route)有跨期对比依据
-- 验证 Lint 规则装载有效性(同类坑复发率)
-- 用正常门禁已经产生的首审、返工、E2E、重新锁定和 HIGH 逃逸事件建立低额外 Token 的运行基线
+- [月度复盘](templates/monthly-workflow-review.md)只读汇总上个自然月的实际交付。
+- 单独委托的评估使用[专项流程](templates/run-eval.md)和[报告模板](templates/report-schema.md)。只选择与问题相关、实际存在的题目。
+- [E4](tasks/E4-spec-discuss-startup.md) 与 [2026-05-11 基线](reports/2026-05-11-E4-first-baseline.md) 仅供历史追溯。原计划 E1、E2、E3、E5 尚未成为实际题目，不能算作已执行。
 
-## 目录结构
+## Delivery observation
 
-```
-eval/
-├── README.md                    本文档
-├── tasks/                       题目定义(v1 锁 3 个月)
-│   ├── E1-list-add-column-i18n.md      (待 P4 落)
-│   ├── E2-controller-policy-dto.md     (待 P4 落)
-│   ├── E3-known-bug-fix.md             (待 P4 落)
-│   ├── E4-spec-discuss-startup.md      ✅ P1 已落
-│   └── E5-list-search-filter.md        (待 P4 落)
-├── templates/                   跑题 prompt 模板 + 报告 schema
-│   ├── run-eval.md              ✅ P1 已落
-│   ├── report-schema.md         ✅ P1 已落
-│   └── monthly-workflow-review.md 月度工作流复盘模板
-└── reports/                     baseline + delta 报告(按日期命名)
-    └── <YYYY-MM-DD>-<task-id>-baseline.md
+业务批次关单时在**已有记录中只记一处**。沿用已有 JSON 时填 `task.id`、`task.track`、`task.endedAt` 并将下列指标写入 `qualityMetrics.delivery`。只有 `progress.md` 时，直接用一行替换原来的质量小结，放在对应批次的证据旁，不加代码围栏。短任务无需新建文件，缺统计不阻塞交付。示例数据仅用于说明格式。
+
+```md
+- delivery {"id":"orders/42","track":"standard","endedAt":"2026-12-12T17:00:00+08:00","firstAcceptance":false,"productFixCycles":1,"extraRestrictions":1}
 ```
 
-## 跑题流程(摘要,详见 templates/run-eval.md)
+- `id` 用项目和批次组成的唯一标识，`endedAt` 为实际关闭时间，含时区。以两者去重。同一批次的后续发现更新原记录，保留首次结果及变更依据。按需带 `riskFlags`（如 `["auth","e2e"]`）和 `outcome`。缺结果不推定完成。
+- 简单、标准、迁移分开，DB/鉴权和 E2E 是可重叠的观察范围。部署、CI、真实业务验收各自引用实际证据。缺证据留空或省略，零必须有明确依据。
 
-1. **EnterWorktree** 独立 git worktree(模拟冷启动 / 防本仓污染)
-2. **装载**:当前全局/项目 `AGENTS.md` + provider-neutral harness standard + 命中的 ADR/skill/memory + 题目描述
-3. **模型**:记录实际 model ID、reasoning effort、runtime 与配置;不在框架里长期硬编码某个 provider/model
-4. **跑题**:按题目授权层级执行;计划节点外的非必要 ask 计为打断
-5. **评分**:确定性 grader 优先;需要语义判断时用与被测执行隔离的 Reviewer,并由涛哥抽样校准(防 self-gaming)
-6. **报告**:写到 `reports/<date>-<task>-baseline.md`(按 report-schema.md)
-7. **抽查**:涛哥每月抽查 1 题
-8. **ExitWorktree**
+| 字段 | 计量规则 |
+|---|---|
+| `firstAcceptance` | 首次完整集成验收无需产品返工即通过填布尔 true，有确证产品失败填 false。仅运行部分检查、环境阻塞或不适用分别记 unknown、blocked、not_required。只以 true 和 false 为分母。 |
+| `productFixCycles` | 首次集成验收开始后因产品缺陷而修复的轮数。同轮多个症状只算一次，环境重试、需求变化另述。 |
+| `omissions` | 对照已确认范围，按缺失的独立业务行为去重。新增需求不计。 |
+| `extraRestrictions` | 未获授权新增、收紧、前移或跨流程套用的限制。前后端重复拦截同一行为算一项，已修复也保留发现。 |
+| `postDeployDefects` | 该候选部署后发现的独立产品缺陷数。须有 `observedThrough` 截止时间和观察范围证据。0 仅表示截至当时未观察到。历史 `highEscape` 的阶段边界单独保留。 |
+| `requirementsAt`、`acceptedCommitAt` | 仅取可靠的需求明确与验收提交时间戳，算自然经过分钟，已知等待另述。不得用文件时间或运行时长估算。 |
 
-## 当前题目集实况
+汇总读 `byTrack` 和 `riskSlices` 的 `delivery`。展示 `firstAcceptance.pass / eligible`，无分母时 `rate=null`。各数量同时展示 `known` 批次与 `total`，无已知样本时总数为 null。首审和检查重跑次数仅用于历史分析。
 
-| # | 题目 | 副作用 | 优先级 |
-|---|---|---|---|
-| E1 | SYS_HREmp 列表加列 + i18n zh/en + 列设置三图标 | 测试库 DDL 回滚 + git reset | 待 P4 |
-| E2 | SYS_AuthInfo GET 接口 + Policy + DTO + 前端调用 | git reset + DDL 回滚 | 待 P4 |
-| E3 | 修一个已知 bug(BP 菜单 race 简化版) | git reset | 待 P4 |
-| **E4** | Spec discuss 启动「虚拟主题:audit log → ELK」 | **0**(无副作用) | **P1 首跑** |
-| E5 | SYS.3 列表页加搜索过滤(数据库已支持) | git reset | 待 P4 |
+先核 `dataQuality` 和 `deliverySources`。缺日期、无效值、冲突记录须追溯。相同批次的交付指标冲突时整组待核。旧文字的 `manualReview` 只列文件和行号，跨月份可重复出现，须核实原始日期、批次和证据，单列且不重复计入。无需改写历史记录。
 
-当前仓内只有 E4 题目与 2026-05-11 Claude Sonnet 4.6 历史 baseline;它用于历史参考,不代表当前 Codex/GPT-5.6 工作流质量。E1/E2/E3/E5 与跨项目新增题未真实落盘前,不得汇报为“5 题月度全集已运行”。目标覆盖仍按 provider-neutral standard 的 10 类 golden task 扩展。
+### 典型行为复核
 
-## 主指标(按任务类别分层看趋势)
+复用已有验收和最终差异，按实际业务约定选择相关案例，不建立新的产品门槛。
 
-- 完成率、证据完整度。
-- 主 CR 首审通过率。
-- CR 阻断回修、验证回修、E2E 产品回修和重新锁定次数。
-- E2E 结果,并把产品失败与环境/传输失败分开。
-- HIGH/CRITICAL 逃逸,按 `observedThrough` 观察边界解释。
-- Token、成本、耗时仅在 runtime 自动取得时记录;不要求模型估算。
+| 场景 | 应保留的行为 |
+|---|---|
+| 只读参考价缺失或查询失败 | 已约定空态的定标页显示 `--`，原先可用的勾选与提交继续可用。 |
+| 送货单与标签分开办理 | 缺标签模板不影响创建、保存或打印送货单。既有包装数量规则和标签打印时点保持。 |
+| 普通主档编辑 | 直接保存的主档不附加审批，保留历史单据快照。 |
+| 身份不具备操作权限 | 服务端仍拒绝受保护操作。 |
+| 外部回执未知 | 不伪造成功或拒绝，只限制真正依赖回执的操作。 |
 
 ## 反指标(警示信号)
 
@@ -72,16 +56,15 @@ eval/
 
 | 触发条件 | 跑什么 | 输出 |
 |---|---|---|
-| 每月 1 次工作流复盘 | 聚合当月 run record + 可用代表性 eval + 后续 HIGH/事故 | `reports/<YYYY-MM>-workflow-review.md`或 Scheduled 只读报告 |
-| 每月/重大模型变更 baseline | 运行当前已落盘、与变更相关的代表性题;不得假称未落盘题已运行 | `reports/<YYYY-MM-DD>-<task>-baseline.md` |
-| 新 ADR 落地后 | 跑相关题 | `reports/<YYYY-MM-DD>-<task>-delta.md` |
-| 同类反馈/逃逸重复或单次 CRITICAL/HIGH | 扩充真实案例并跑定向 delta | baseline + delta |
+| 每月工作流复盘 | 汇总上个自然月的业务批次与后续发现 | [月度模板](templates/monthly-workflow-review.md) |
+| 出现重复问题或重大逃逸 | 查对应业务证据，在缺陷发生层补针对性回归 | 沿用原任务记录 |
+| 明确委托专项评估 | 在指定范围内检查相关样本 | [专项报告](templates/report-schema.md) |
 
 月度复盘先运行确定性聚合器,并显式传入业务时区(马来西亚/中国工作区通常为 `+08:00`):
 
 ```bash
 node tools/ai-harness/aggregate-run-records.mjs \
-  --month <YYYY-MM> \
+  --progress --month <YYYY-MM> \
   --timezone +08:00 \
   <workspace-root> [<workspace-root> ...]
 ```

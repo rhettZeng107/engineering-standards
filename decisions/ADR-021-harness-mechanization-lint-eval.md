@@ -5,6 +5,8 @@
 - **Decider**: 涛哥
 - **Scope**: 跨项目(engineering-standards 仓 + SYSV2 8 个 nested repo + 后续所有 Claude Code 协作 brownfield 项目)
 
+> 2026-12-13 现行口径见 [ADR-039](ADR-039-standard-task-workflow.md) 与[交付观察](../eval/README.md#delivery-observation)。以下历史评审角色、固定题库和首审统计仅供追溯。月度复盘只读聚合已有证据，不启动额外模型任务。
+
 ---
 
 ## Context(背景)

@@ -3,6 +3,7 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 const IGNORED_DIRECTORIES = new Set([
   '.git',
@@ -23,6 +24,14 @@ const OBSERVATION_BOUNDARIES = new Set([
 function emptyMetrics() {
   return {
     records: 0,
+    delivery: {
+      firstAcceptance: { pass: 0, fail: 0, eligible: 0, rate: null, blocked: 0, notRequired: 0, notEvaluable: 0, unknown: 0 },
+      productFixCycles: { known: 0, total: null },
+      omissions: { known: 0, total: null },
+      extraRestrictions: { known: 0, total: null },
+      postDeployDefects: { known: 0, total: null },
+      elapsedMinutes: { known: 0, total: null },
+    },
     outcome: {
       complete: 0,
       partial: 0,
@@ -120,6 +129,44 @@ function incrementBoundary(target, value) {
   target[key] += 1;
 }
 
+function addDelivery(target, delivery) {
+  const first = target.firstAcceptance;
+  const value = delivery?.firstAcceptance;
+  let valid = true;
+  if (value === true || value === false) {
+    first[value ? 'pass' : 'fail'] += 1;
+    first.eligible += 1;
+    first.rate = first.pass / first.eligible;
+  } else if (value === 'blocked') first.blocked += 1;
+  else if (value === 'not_required' || value === 'not_applicable') first.notRequired += 1;
+  else if (value === 'not_evaluable') first.notEvaluable += 1;
+  else {
+    first.unknown += 1;
+    if (value != null && value !== 'unknown') valid = false;
+  }
+
+  function count(key, n) {
+    target[key].known += 1;
+    target[key].total = (target[key].total ?? 0) + n;
+  }
+  for (const key of ['productFixCycles', 'omissions', 'extraRestrictions', 'postDeployDefects']) {
+    const n = delivery?.[key];
+    if (n == null || n === 'unknown') continue;
+    if (!Number.isSafeInteger(n) || n < 0 ||
+        (key === 'postDeployDefects' && !Number.isFinite(strictIsoTimestamp(delivery.observedThrough)))) {
+      valid = false;
+      continue;
+    }
+    count(key, n);
+  }
+  if (delivery?.requirementsAt && delivery?.acceptedCommitAt) {
+    const elapsed = strictIsoTimestamp(delivery.acceptedCommitAt) - strictIsoTimestamp(delivery.requirementsAt);
+    if (Number.isFinite(elapsed) && elapsed >= 0) count('elapsedMinutes', elapsed / 60_000);
+    else valid = false;
+  }
+  return valid;
+}
+
 function addRecord(target, qualityMetrics, outcomeStatus) {
   target.records += 1;
   incrementOutcome(target.outcome, outcomeStatus);
@@ -142,6 +189,7 @@ function addRecord(target, qualityMetrics, outcomeStatus) {
   incrementHighEscape(target.highEscape, highEscape.status);
   target.highEscape.count += nonNegativeNumber(highEscape.count);
   incrementBoundary(target.highEscape.byBoundary, highEscape.observedThrough);
+  return addDelivery(target.delivery, quality.delivery);
 }
 
 function timezoneOffsetMinutes(timezone) {
@@ -228,11 +276,13 @@ function strictIsoTimestamp(value) {
 function duplicateKey(sourcePath, data) {
   const id = data.task?.id;
   const endedAt = data.task?.endedAt;
-  return id && endedAt ? `${id}\0${endedAt}` : sourcePath;
+  const time = strictIsoTimestamp(endedAt);
+  return id && endedAt ? `${id}\0${Number.isFinite(time) ? time : endedAt}` : sourcePath;
 }
 
 function isDbAuthRecord(data) {
-  return (data.task?.riskFlags ?? []).some((flag) => /^(?:auth.*|db(?:[-_].*)?|database(?:[-_].*)?)$/i.test(flag));
+  const flags = data.task?.riskFlags;
+  return Array.isArray(flags) && flags.some((flag) => /^(?:auth.*|db(?:[-_].*)?|database(?:[-_].*)?)$/i.test(flag));
 }
 
 function isE2eHeavyRecord(qualityMetrics) {
@@ -254,14 +304,17 @@ export function aggregateRecords(records, { from, to, timezone } = {}) {
       missingQualityMetrics: [],
       missingOrInvalidEndedAt: [],
       invalidHighEscapeBoundary: [],
+      invalidDelivery: [],
+      conflictingDelivery: [],
     },
+    deliverySources: [],
     byTrack: {},
     riskSlices: {
       dbAuth: emptyMetrics(),
       e2eHeavy: emptyMetrics(),
     },
   };
-  const seen = new Set();
+  const batches = new Map();
 
   for (const record of records) {
     const sourcePath = record.sourcePath ?? '<unknown>';
@@ -279,13 +332,28 @@ export function aggregateRecords(records, { from, to, timezone } = {}) {
     }
 
     const key = duplicateKey(sourcePath, data);
-    if (seen.has(key)) {
+    const existing = batches.get(key);
+    const fields = data.qualityMetrics?.delivery;
+    const delivery = fields && Object.values(fields).some(v => v != null) ? fields : undefined;
+    if (existing) {
       result.records.duplicates += 1;
+      if (!delivery || existing.conflict) continue;
+      if (!existing.delivery) {
+        existing.delivery = delivery;
+        existing.deliverySource = sourcePath;
+      } else if (!isDeepStrictEqual(existing.delivery, delivery)) {
+        result.dataQuality.conflictingDelivery.push([existing.deliverySource, sourcePath]);
+        existing.conflict = true;
+        existing.delivery = undefined;
+      }
       continue;
     }
-    seen.add(key);
+    batches.set(key, { data, sourcePath, delivery, deliverySource: sourcePath });
+  }
 
-    const quality = data.qualityMetrics;
+  for (const { data, sourcePath, delivery, deliverySource } of batches.values()) {
+    const quality = (data.qualityMetrics || delivery) ? { ...data.qualityMetrics, delivery } : undefined;
+    if (delivery) result.deliverySources.push(deliverySource);
     if (!quality) {
       result.records.missingQualityMetrics += 1;
       result.dataQuality.missingQualityMetrics.push(sourcePath);
@@ -301,9 +369,13 @@ export function aggregateRecords(records, { from, to, timezone } = {}) {
       ? data.task.track
       : 'unknown';
     result.byTrack[track] ??= emptyMetrics();
-    addRecord(result.byTrack[track], quality, data.outcome?.status);
+    if (!addRecord(result.byTrack[track], quality, data.outcome?.status)) {
+      result.dataQuality.invalidDelivery.push(deliverySource);
+    }
     if (isDbAuthRecord(data)) addRecord(result.riskSlices.dbAuth, quality, data.outcome?.status);
-    if (isE2eHeavyRecord(quality)) addRecord(result.riskSlices.e2eHeavy, quality, data.outcome?.status);
+    if (isE2eHeavyRecord(quality) || (Array.isArray(data.task?.riskFlags) && data.task.riskFlags.includes('e2e'))) {
+      addRecord(result.riskSlices.e2eHeavy, quality, data.outcome?.status);
+    }
     result.records.included += 1;
   }
 
@@ -317,10 +389,11 @@ function isRunRecordName(name) {
     && !normalizedName.includes('.template.');
 }
 
-async function walk(inputPath, output) {
+async function walk(inputPath, output, progress) {
+  const matches = (name) => isRunRecordName(name) || (progress && name === 'progress.md');
   const inputStat = await stat(inputPath);
   if (inputStat.isFile()) {
-    if (isRunRecordName(path.basename(inputPath))) output.push(path.resolve(inputPath));
+    if (matches(path.basename(inputPath))) output.push(path.resolve(inputPath));
     return;
   }
   if (!inputStat.isDirectory()) return;
@@ -329,29 +402,57 @@ async function walk(inputPath, output) {
   entries.sort((left, right) => left.name.localeCompare(right.name));
   for (const entry of entries) {
     if (entry.isDirectory() && IGNORED_DIRECTORIES.has(entry.name)) continue;
-    if (entry.isDirectory() || (entry.isFile() && isRunRecordName(entry.name))) {
-      await walk(path.join(inputPath, entry.name), output);
+    if (entry.isDirectory() || (entry.isFile() && matches(entry.name))) {
+      await walk(path.join(inputPath, entry.name), output, progress);
     }
   }
 }
 
-export async function collectRunRecordFiles(paths) {
+export async function collectRunRecordFiles(paths, { progress = false } = {}) {
   const files = [];
-  for (const inputPath of paths) await walk(path.resolve(inputPath), files);
+  for (const inputPath of paths) await walk(path.resolve(inputPath), files, progress);
   return [...new Set(files)].sort();
+}
+
+function readProgress(file, text, observations, invalidJson, manualReview) {
+  let fence = false;
+  for (const [i, line] of text.split(/\r?\n/).entries()) {
+    if (/^\s*(?:```|~~~)/.test(line)) fence = !fence;
+    if (fence) continue;
+    const sourcePath = `${file}:${i + 1}`;
+    const match = /^- delivery\s+(.+)$/.exec(line);
+    if (!match) {
+      if (/首次集成验收|first integrated acceptance/i.test(line)) manualReview.push(sourcePath);
+      continue;
+    }
+    try {
+      const { id, track, endedAt, riskFlags = [], outcome, ...delivery } = JSON.parse(match[1]);
+      if (typeof id !== 'string' || !id.trim() || !Array.isArray(riskFlags)) throw new Error();
+      observations.push({ sourcePath, data: {
+        task: { id, track, endedAt, riskFlags }, qualityMetrics: { delivery }, outcome: { status: outcome },
+      } });
+    } catch {
+      invalidJson.push({ sourcePath, error: 'Invalid delivery observation or missing batch ID' });
+    }
+  }
 }
 
 export async function loadRunRecords(files) {
   const records = [];
   const invalidJson = [];
+  const observations = [];
+  const manualReview = [];
   for (const file of files) {
     try {
-      records.push({ sourcePath: file, data: JSON.parse(await readFile(file, 'utf8')) });
+      const text = await readFile(file, 'utf8');
+      if (path.basename(file) === 'progress.md') readProgress(file, text, observations, invalidJson, manualReview);
+      else records.push({ sourcePath: file, data: JSON.parse(text) });
     } catch (error) {
-      invalidJson.push({ sourcePath: file, error: error.message });
+      invalidJson.push({ sourcePath: file, error: error.code ?? 'Invalid JSON' });
     }
   }
-  return { records, invalidJson };
+  // Keep JSON metadata first if progress supplies observations for the same batch.
+  return { records: records.concat(observations), invalidJson, manualReview };
 }
 
 function monthWindow(month) {
@@ -398,6 +499,8 @@ export function parseCliArgs(args) {
     } else if (arg === '--timezone') {
       result.timezone = optionValue(arg, index);
       index += 1;
+    } else if (arg === '--progress') {
+      result.progress = true;
     } else if (arg === '--compact') {
       result.pretty = false;
     } else if (arg.startsWith('--')) {
@@ -421,10 +524,11 @@ export function parseCliArgs(args) {
 async function main() {
   const options = parseCliArgs(process.argv.slice(2));
   const inputPaths = options.paths.length > 0 ? options.paths : [process.cwd()];
-  const files = await collectRunRecordFiles(inputPaths);
+  const files = await collectRunRecordFiles(inputPaths, options);
   const loaded = await loadRunRecords(files);
   const summary = aggregateRecords(loaded.records, options);
   summary.dataQuality.invalidJson = loaded.invalidJson;
+  if (options.progress) summary.dataQuality.manualReview = loaded.manualReview;
   process.stdout.write(`${JSON.stringify(summary, null, options.pretty ? 2 : 0)}\n`);
 }
 

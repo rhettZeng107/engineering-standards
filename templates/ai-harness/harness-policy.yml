@@ -197,6 +197,8 @@ run_record:
   quality_metrics:
     progress_is_compact_snapshot: true
     run_record_is_aggregation_source: true
+    progress_delivery_line_supported: true
+    duplicate_quality_entry_required: false
     do_not_copy_long_logs: true
     rework_counts_gate_driven_product_corrections_only: true
     e2e_product_and_environment_failures_separate: true
@@ -221,7 +223,12 @@ evaluation:
   golden_tasks_minimum: 10
   metrics:
     - "completion_rate"
-    - "first_pass_review_rate"
+    - "first_integrated_acceptance_rate"
+    - "product_fix_cycles"
+    - "confirmed_omissions"
+    - "unapproved_restrictions"
+    - "post_deploy_defects_through_observation"
+    - "requirements_to_accepted_commit_minutes"
     - "review_rework_cycles"
     - "verification_rework_cycles"
     - "e2e_product_rework_cycles"
@@ -232,7 +239,8 @@ evaluation:
   monthly_review:
     cadence: "monthly"
     default_mode: "read_only"
-    aggregation: "deterministic_from_run_record_json"
+    aggregation: "deterministic_from_run_record_or_progress"
+    include_progress: true
     aggregator: "tools/ai-harness/aggregate-run-records.mjs"
     timezone_required_for_calendar_window: true
     report_template: "eval/templates/monthly-workflow-review.md"
@@ -242,7 +250,7 @@ evaluation:
       - "move_to_mechanism"
       - "demote"
       - "remove"
-    change_policy: "one_attributable_rule_group_then_delta_eval"
+    change_policy: "recommend_one_group_then_await_authorization"
     zero_incidents_alone_justify_removal: false
     protected_boundaries:
       - "safety"

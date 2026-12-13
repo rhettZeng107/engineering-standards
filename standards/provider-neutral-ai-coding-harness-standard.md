@@ -52,7 +52,9 @@ flowchart TD
 
 This baseline is the cross-workspace default for enterprise AI coding work. Project-level `AGENTS.md` files may specialize commands, repositories, credentials, and validation surfaces, but should not redefine the core model.
 
-The 2026-09-07 workflow pilot is governed by [ADR-039](../decisions/ADR-039-standard-task-workflow.md): one complete business batch, one compact authoritative task record, and one final acceptance combining staged-diff self-review with valid verification evidence. Research, planning, coding and checking remain responsibilities, not separate ceremonies. Clarify business ambiguity; discover code facts directly. Respect the active runtime settings and production boundaries.
+Follow [ADR-039](../decisions/ADR-039-standard-task-workflow.md). Keep one current task record and one final acceptance per business batch. Investigate, implement, run applicable checks, fix confirmed in-scope defects and recheck affected outcomes without repeated permission. Reuse valid evidence. Keep the full agreed scope.
+
+Pause only the affected action for an unresolved business decision, a material contract reversal, an authority boundary or a persistent critical failure. Continue independent work. Honor explicit pauses. Local repair, cross-repository delivery and production operations each stay within their authorized targets. Access to a tool does not grant business authority.
 
 | Layer | Default |
 |---|---|
@@ -120,7 +122,7 @@ Symbol-level code claims must use a semantic navigation adapter when the task ri
 | Query type | Default |
 |---|---|
 | C# class/method/property references, definitions, implementations, call chains, rename impact | Use an LSP adapter such as `lsp-nav` against the specific solution. |
-| Cross-repository contract or migration analysis | Use bounded child execution or subagents per repository, with LSP where available and main-session synthesis. |
+| Cross-repository contract or migration analysis | Check each repository with LSP where available. The main session owns synthesis. Delegate only authorized, independent work. |
 | Text, config, route strings, docs, SQL, JSON, comments, file discovery | Use text search. |
 | Compiler correctness | Use the language build/test command, not LSP alone. |
 
@@ -284,16 +286,16 @@ Record quality data only when a gate changes state or a batch closes. Do not tur
 | Metric | Definition |
 |---|---|
 | Batch outcome | `complete`, `partial`, `blocked`, `cancelled`, or `unknown`; do not infer completion from the presence of `endedAt` or a run-record file. |
-| Primary-review first pass | The first review of the final staged candidate signs PASS without a blocking change. Non-blocking MED/LOW findings do not make it fail. |
+| First integrated acceptance | Pass only when the complete agreed integration set succeeds without a product correction. Show blocked, excluded and unknown separately. A primary review is a historical signal only. |
 | Review rework cycle | One correction cycle caused by a blocking CRITICAL/HIGH review finding. Ordinary implementation edits are not rework. |
 | Verification rework cycle | One correction cycle caused by a product defect found by build, test, API, or DB verification. Command retries without a product change are excluded. |
 | E2E product rework cycle | One correction cycle caused by a real product defect found by E2E. Environment, transport, fixture, and test-infrastructure failures are counted separately. |
 | Rebaseline count | A locked spec, contract, or migration baseline had to be amended and re-locked because verified facts or approved scope changed. |
 | High-severity escape | A HIGH/CRITICAL defect is discovered after a gate that should have detected it already reported PASS. Record the escaped gate, discovery stage, and evidence. |
 
-For the 2026-09-07 pilot, use ADR-039's first **integrated acceptance** result, deduplicated product-fix cycles, separate environment/scope changes, reliably captured requirement-to-accepted-commit elapsed time and escape observation boundaries. Record once at gate transition/batch close in the existing record. Primary-review first pass remains a historical auxiliary metric, not a substitute for business acceptance. The current JSON aggregator does not compute the new pilot measure; use the explicitly labeled pilot table in the monthly template and show unknowns.
+Follow the [delivery observation format](../eval/README.md#delivery-observation). At business batch close, use either the existing JSON `qualityMetrics.delivery` or a single `- delivery {...}` line in existing progress. Do not create a file or block delivery to collect a metric. Keep evidence adjacent or linked. Preserve the first result, separate environment failures and scope changes, and deduplicate product corrections. Check for both omitted requirements and unapproved restrictions in the existing final diff and behavioral evidence.
 
-`progress.md` contains only a compact snapshot and a pointer to the run record. The run record is the machine-readable source for aggregation. Use `not_observed` plus `observedThrough=pre_commit|ci|deployment|production` for a high-severity escape that has not been seen yet; do not present a task-close zero as a permanent no-escape claim. Preserve `not_required`, `blocked`, `not_evaluable`, and `unknown` instead of coercing them to PASS or zero.
+Record post-deployment defect counts only through a stated observation time with a known scope. Keep HIGH/CRITICAL severity observations separate. Use `not_observed` and the stage `highEscape.observedThrough=pre_commit|ci|deployment|production` when no such defect has been seen through that stage. Preserve unknown and inapplicable results.
 
 ## Evaluation Loop
 
@@ -313,7 +315,7 @@ Projects should maintain golden tasks that cover:
 Recommended metrics:
 
 - Completion rate.
-- First integrated-acceptance pass rate; keep historical review rate separately labeled.
+- First integrated acceptance, product repair cycles, omissions, unauthorized restrictions, defects after deployment and reliable requirement-to-accepted-commit time.
 - High-severity review escape rate.
 - E2E pass rate.
 - Retries per task.
@@ -326,22 +328,22 @@ Run one monthly workflow review over representative run records, available golde
 
 1. Validate data quality first: required fields present, unknown/not-applicable values preserved, duplicate runs removed, and evidence paths resolvable.
 2. Compare task classes separately. Do not average simple, standard, migration, DB/auth, and E2E-heavy work into one misleading score.
-3. Review primary-review first-pass rate, gate-driven rework cycles, E2E product/environment outcomes, rebaseline count, high-severity escapes by observation boundary, completion, evidence completeness, and cost/latency only when captured automatically.
+3. Review delivery measures with known sample counts, coverage and observation boundaries. Keep historical review, completion, E2E environment and severity metrics separate. Report cost and latency only from actual measurements.
 4. Classify each workflow rule as `retain`, `optimize`, `move_to_mechanism`, `demote`, or `remove`, with evidence and residual risk. Zero incidents alone is not proof that a preventive rule is useless.
-5. Change one attributable rule group at a time, preserve a baseline, run the relevant delta eval, and revert or adjust when completion/quality regresses.
+5. Recommend one attributable rule group at a time. Implement only approved changes and verify affected outcomes. Monthly observation does not authorize model comparisons.
 
-Prefer deterministic aggregation from run-record JSON. Use model judgment only for evidence classification, conflicting causes, and final recommendations. Safety, destructive production, auth, irreversible DB, and audit boundaries are not removed solely because they trigger infrequently. The reusable report format lives in `eval/templates/monthly-workflow-review.md`.
+Use the [monthly template](../eval/templates/monthly-workflow-review.md). Resolve conflicting evidence before drawing conclusions. Low incident counts alone never justify removing safety, destructive production, authorization, irreversible DB or audit boundaries.
 
 Start the monthly review with the deterministic aggregator and an explicit business timezone so month boundaries are comparable:
 
 ```bash
 node tools/ai-harness/aggregate-run-records.mjs \
-  --month <YYYY-MM> \
+  --progress --month <YYYY-MM> \
   --timezone <+HH:MM|-HH:MM> \
   <workspace-root> [<workspace-root> ...]
 ```
 
-Treat missing/invalid `endedAt`, absent `qualityMetrics`, invalid HIGH-escape observation boundaries, duplicates, and invalid JSON as data-quality findings before interpreting rates.
+Review missing dates, incomplete records, conflicts, duplicates, invalid fields and undated narrative pointers before interpreting rates.
 
 ## Adoption Path
 
