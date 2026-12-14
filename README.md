@@ -28,7 +28,7 @@ engineering-standards/
 ├── eval/                # Harness 评估任务、报告与模板
 ├── learning/            # 工程方法学习材料
 ├── references/          # 可复用参考实现与组件
-├── standards/           # 工程标准 — 怎么做(20 篇)
+├── standards/           # 工程标准与操作手册
 ├── templates/           # 可复制模板(AGENTS.md / CICD / web.config / controller…)
 └── tools/               # 可执行工具(lsp-nav / migration-fanout / migration-audit)
 ```
@@ -48,6 +48,7 @@ engineering-standards/
 |---|---|---|---|
 | **老项目迁移** | ADR-014(执行)+ ADR-028(完成判定) | **legacy-migration-playbook §0 总入口** | tools/migration-fanout(执行) + migration-audit(查漏) + templates/subapp-migration-checklist |
 | **子应用发布 BP + CICD** | ADR-011 / 012 / 038 / 049 / 050 / 051 | **subapp-bp-release-pipeline-standard(总纲入口)** · subapp-onboarding-guide · mom-oidc-containerized-delivery-guide · gitea-actions-onprem-container-cicd-standard | templates/subapp-migration-checklist · pipeline-e2e |
+| **第三方 WMS、CRM 独立部署并接入 BP** | ADR-047 / 049 / 051 | [第三方独立应用的部署和发布手册](standards/第三方独立应用的部署和发布手册.md) | 含现场参数表、菜单样例和验收记录 |
 | **前端页面 / UI** | ADR-008 / 020 / 023 / 032 / 045 | **frontend-ui-v2-standard（页面入口）** · frontend-ui-standard（基础细则） · react-ui-guidelines（列表交互） · page-change-acceptance-standard · frontend-i18n-standard | references/ui-v2-theme-examples · templates/frontend-i18n-init · frontend-env-production |
 | **鉴权** | ADR-007 / 049 / 051 | mom-oidc-containerized-delivery-guide · subapp-onboarding-guide(接入侧) | — |
 | **CICD / E2E / 监控** | ADR-008 / 024 / 022 / 034 / 045 / 050 | gitea-actions-onprem-container-cicd-standard · cicd-e2e-in-pipeline-standard · page-change-acceptance-standard · observability-apm-lite-standard | pipeline-e2e · hooks/page-change-e2e-guard · hooks/ui-v2-contract-guard · templates/azure-pipelines-e2e(旧ADO参考) |
@@ -68,6 +69,7 @@ engineering-standards/
 | subapp-bp-release-pipeline-standard | 子应用发布 BP + CICD 流水线编排总纲(7 环节,串各 detail doc)|
 | subapp-onboarding-guide | 子应用接入业务门户(BP)手册 |
 | subapp-menu-manifest-publish | 子应用菜单发布(manifest + ScanMenus) |
+| [第三方独立应用的部署和发布手册](standards/第三方独立应用的部署和发布手册.md) | 选择接入方式、部署独立服务器、配置 SYS 统一认证及菜单授权、验收和回退 |
 | sys-master-data-api-standard | SYS 主数据接口调用规约 |
 | frontend-ui-v2-standard | 前端 UI V2 现行页面工程标准：明暗主题、紧凑列表与筛选、语义色、独立业务页和参数页；MDM 视觉试点已评审 |
 | frontend-ui-standard | antd 5 + ProTable 基础技术细则，页面适用与验收以 UI V2 为准 |
