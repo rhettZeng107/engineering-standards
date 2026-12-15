@@ -1,9 +1,11 @@
 # ADR-026: 项目地图新增 MECHANISMS 维度 + discuss 读图可见化
 
-- **Status**: Accepted
+- **Status**: Superseded by [ADR-052](ADR-052-current-source-navigation.md) (2026-12-15)
 - **Date**: 2026-05-17
 - **Decider**: 涛哥
 - **Scope**: 跨项目(所有 GSD `.planning/codebase/` 用户)
+
+> 以下为历史决策，原有操作步骤已停用。
 
 ---
 

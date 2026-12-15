@@ -1,5 +1,7 @@
 # ADR-035: LSP Sub-Claude Gateway — Multi-repo workspace 的 LSP 使用模式
 
+> 2026-12-15 相关地图条款已由 [ADR-052](ADR-052-current-source-navigation.md) 取代。沿用按任务选择解决方案和核对真实消费者的方式。
+
 > 当前按 2026-07-05 修订及 [LSP 使用说明](../tools/lsp-nav/SKILL.md)执行。按实际解决方案和服务返回值判断，旧客户端的自动预热不作为前提。
 
 - **Status**: Accepted

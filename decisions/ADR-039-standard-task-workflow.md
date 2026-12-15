@@ -1,5 +1,7 @@
 # ADR-039: 标准任务工作流 — 业务批次与一次最终验收
 
+> 2026-12-15 相关地图条款已由 [ADR-052](ADR-052-current-source-navigation.md) 取代。调研按需查看相关历史、当前源码和直接消费者。
+
 - **Status**: Accepted
 - **Date**: 2026-06-15
 - **Decider**: 涛哥

@@ -8,7 +8,7 @@
 - Delivery stage: <requirements | design | implementation | operations>
 - Owners: <team or role>
 
-## Repository map
+## Repositories and verification
 
 | Path | Role | Remote/branch | Verification |
 |---|---|---|---|
@@ -33,7 +33,6 @@
 - Continuation entry: <thin pointer to current record, or not needed>
 - Delivery order by batch: <local checks, candidate/UAT prerequisites if any, commit/push, CI and final acceptance; do not guess>
 - Remote targets: <per-repo authorized targets; no remote means local commit only>
-- Optional project-map navigation: <paths if useful; never a blocking or truth-source requirement>
 
 ## Verification
 

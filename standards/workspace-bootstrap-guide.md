@@ -2,7 +2,7 @@
 
 ## Goal
 
-Create the smallest Codex-first governance container for one project or a set of nested repositories. Do not manufacture architecture, credentials, personal memory, runtime configuration, project maps, or operations assets before evidence exists.
+Create the smallest Codex-first governance container for one project or a set of nested repositories. Do not manufacture architecture, credentials, personal memory, runtime configuration, or operations assets before evidence exists.
 
 The executable entry is `templates/bootstrap-workspace.sh`; the repeated procedure is also packaged as the `workspace-bootstrap` Skill. This guide is the portable team standard, not a mirror of one user's home directory.
 
@@ -27,14 +27,14 @@ Workspace instructions specialize the upper layers; they do not copy them wholes
 └── docs/tasks/
 ```
 
-For new workspaces from 2026-09-09, task files live together under `docs/tasks/<YYYY-MM-DD-topic>/` only when needed: `spec.md` describes scope/acceptance, `plan.md` holds steps and `progress.md` owns long-task state. Short work can use the session plan; do not create empty task files. Completed tasks stay in place with an explicit status. Do not generate `.planning/`, `docs/superpowers/`, a project map, or a second archive/backlog tree. Existing workspace layouts and links are unchanged; this revision does not authorize migration of their directories.
+For new workspaces from 2026-09-09, task files live together under `docs/tasks/<YYYY-MM-DD-topic>/` only when needed: `spec.md` describes scope/acceptance, `plan.md` holds steps and `progress.md` owns long-task state. Short work can use the session plan; do not create empty task files. Completed tasks stay in place with an explicit status. Do not generate `.planning/`, `docs/superpowers/`, or a second archive/backlog tree. Existing workspace layouts and links are unchanged; this revision does not authorize migration of their directories.
 
 The default bootstrap does not create or modify:
 
 - `CLAUDE.md`, `QWEN.md`, personal memory, sessions or history;
 - `.mcp.json`, credentials, internal endpoints or environment values;
 - global hooks, full Skill/plugin catalogs or user config;
-- CI/CD scripts, deployment maps, architecture claims or project-map content;
+- CI/CD scripts, deployment maps or architecture claims;
 - a separate tasks document; tasks stay inside the relevant `plan.md`.
 
 ## New workspace procedure
@@ -64,13 +64,6 @@ Legacy provider files remain optional compatibility adapters. A stale Claude/Qwe
 - For a workspace with frontend pages, inherit [UI V2](frontend-ui-v2-standard.md) as the page design and acceptance standard. Record only project-specific theme tokens, component locations and real UI/E2E commands in its `AGENTS.md`; [frontend-ui-standard](frontend-ui-standard.md) is supplemental technical guidance and cannot waive UI V2. Backend-only workspaces omit this specialization.
 
 See `provider-neutral-ai-coding-harness-standard.md` and `legacy-migration-playbook.md` for the full policy.
-
-## Project maps
-
-- Maps are optional, non-blocking navigation, not current-fact proof or a workflow gate.
-- Do not require map reading, age checks, drift checks, stale-risk recording, or refresh before review, commit, packaging, deployment, or completion.
-- Refresh only when explicitly requested, or when a low-frequency topology, ownership, or core-mechanism change has reusable navigation value; update affected domains only and preserve untouched content.
-- Map generation is provider-neutral: Codex, a codebase mapper, explorer or structured `codex exec` may produce the delta. Do not bind a workspace rule to an absent `/gsd-*` runtime.
 
 ## Skill and plugin boundary
 

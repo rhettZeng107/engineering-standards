@@ -93,17 +93,6 @@ Check availability of the actual runtime, account and necessary business data ea
 
 Do not claim commit, push, sync, deployment, or CI closure from the action command itself. Use independent verification commands.
 
-## Project Map / Codebase
-
-Keep `.planning/codebase/` when a workspace already uses it. It is optional non-blocking navigation, not a preflight gate, delivery gate, or source of current truth.
-
-| Rule | Requirement |
-|---|---|
-| Role | Use the map only when it shortens discovery of topology, ownership, major mechanisms, risks, or likely source files. Skipping it is valid. |
-| Truth source | Discover and verify current facts on demand with code search, LSP, DB, API, build/test, browser/E2E, git, and runtime evidence. These sources govern key claims and completion. |
-| Non-blocking | Do not make map age, commit drift, reading, refresh, or stale-risk recording a preflight, review, commit, package, deployment, or completion gate. |
-| Refresh | Refresh only when explicitly requested, or when low-frequency topology, ownership, or core-mechanism change makes maintenance cheaper than repeated discovery. Update affected scope only; never rewrite the whole map to clear a reminder. |
-
 ## Model and Reasoning Routing
 
 | Work type | Default route |

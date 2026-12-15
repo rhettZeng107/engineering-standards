@@ -1,5 +1,7 @@
 # ADR-016: Spec / Plan 启动前必扫历史目录,不当未知项目重新实证
 
+> 2026-12-15 相关地图条款已由 [ADR-052](ADR-052-current-source-navigation.md) 取代。调研保留按需追溯，当前事实由实现、契约和运行结果核实。
+
 - **Status**: Accepted
 - **Date**: 2026-05-09(回溯,实际 2026-05-05 起效)
 - **Decider**: 涛哥

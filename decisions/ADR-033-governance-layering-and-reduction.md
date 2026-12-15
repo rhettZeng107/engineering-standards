@@ -1,5 +1,7 @@
 # ADR-033: 治理分层金字塔 + 减法纪律
 
+> 2026-12-15 相关地图条款已由 [ADR-052](ADR-052-current-source-navigation.md) 取代。治理分层不再包含 ADR-025 的前置检查。
+
 - **Status**: Accepted
 - **Date**: 2026-05-21
 - **Decider**: 涛哥

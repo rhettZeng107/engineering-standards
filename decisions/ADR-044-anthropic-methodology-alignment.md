@@ -1,5 +1,7 @@
 # ADR-044: 对标 Anthropic 官方方法论 — 工作流哲学增补
 
+> 2026-12-15 相关地图条款已由 [ADR-052](ADR-052-current-source-navigation.md) 取代。专项细则保留符号导航和质量观察。
+
 - 状态:Accepted
 - 日期:2026-06-18
 - 当前适用范围（2026-09-09修订）：早期Claude/Anthropic机制、模型、独立verifier投票及路径仅为历史理由；当前执行以Codex运行时、最近AGENTS和本ADR末尾修订为准，不从旧G5重建已停用评审门禁。

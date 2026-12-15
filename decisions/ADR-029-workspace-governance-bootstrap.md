@@ -1,5 +1,7 @@
 # ADR-029: 工作区治理三层模型与新工作区 bootstrap 模板
 
+> 2026-12-15 相关地图条款已由 [ADR-052](ADR-052-current-source-navigation.md) 取代。初始化按[工作区指南](../standards/workspace-bootstrap-guide.md)执行。
+
 - **Status**: Accepted
 - **当前执行入口（2026-09-09）**：以文末最新修订和 [bootstrap guide](../standards/workspace-bootstrap-guide.md) 为准；旧 Claude/Qwen/GSD/superpowers 操作段只作历史，不再用于新建。
 - **Date**: 2026-05-18

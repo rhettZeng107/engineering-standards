@@ -1,5 +1,7 @@
 # ADR-030: 选择性融合 GSD 能力到工作流
 
+> 2026-12-15 相关地图条款已由 [ADR-052](ADR-052-current-source-navigation.md) 取代。A1 启动摘要和 B4 漂移检测均已退役。
+
 - **Status**: Accepted
 - **Date**: 2026-05-18
 - **Decider**: 涛哥

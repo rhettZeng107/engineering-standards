@@ -150,16 +150,6 @@ cd <项目目录> && git push origin master && git push <第二远程> master
 
 ---
 
-## 项目地图 / Project Map
-
-> 完整机制见 `engineering-standards` ADR-025(2026-08-31 修订)+ ADR-026。
-
-- `.planning/codebase/` 仅作可选、非阻断导航；当前事实和完成断言必须回到 `rg`/LSP/DB/API/git/build/test/Browser/E2E 等按需运行证据。
-- 不按时间、提交漂移或 plan 完结强制刷新，也不把读图、维护或 stale-risk 记录作为任何交付门禁。
-- 仅在明确要求，或低频拓扑/所有权/核心机制变化且确有复用价值时，按受影响 scope 增量更新并保留未触及域。
-
----
-
 ## 测试环境 / Test Environment
 
 - **测试账号**:`<账号>` / `<密码>`,`<登录地址>`

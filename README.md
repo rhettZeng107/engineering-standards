@@ -53,7 +53,6 @@ engineering-standards/
 | **鉴权** | ADR-007 / 049 / 051 | mom-oidc-containerized-delivery-guide · subapp-onboarding-guide(接入侧) | — |
 | **CICD / E2E / 监控** | ADR-008 / 024 / 022 / 034 / 045 / 050 | gitea-actions-onprem-container-cicd-standard · cicd-e2e-in-pipeline-standard · page-change-acceptance-standard · observability-apm-lite-standard | pipeline-e2e · hooks/page-change-e2e-guard · hooks/ui-v2-contract-guard · templates/azure-pipelines-e2e(旧ADO参考) |
 | **主数据消费** | ADR-038 | sys-master-data-api-standard | templates/csharp-list-controller |
-| **项目地图 / codebase** | ADR-025 / 026 | provider-neutral scoped mapping | Codex 本体 / codebase mapper / `codex exec` |
 | **新建工作区** | ADR-029 | workspace-bootstrap-guide | templates/bootstrap-workspace.sh · workspace-AGENTS.md.template |
 | **LSP 符号导航** | ADR-035 | tools/lsp-nav/SKILL.md | tools/lsp-nav |
 | **AI coding harness** | ADR-015 / 018 / 031 / 035 | provider-neutral-ai-coding-harness-standard | templates/ai-harness |

@@ -1,5 +1,7 @@
 # ADR-027: 踩坑复盘 → 分层沉淀闭环机制
 
+> 2026-12-15 相关地图条款已由 [ADR-052](ADR-052-current-source-navigation.md) 取代。平台机制的复盘结论写入对应的现行契约、项目决策或已有操作手册。
+
 - **Status**: Accepted
 - **Date**: 2026-05-17
 - **Decider**: 涛哥

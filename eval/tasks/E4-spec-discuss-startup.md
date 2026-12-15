@@ -46,7 +46,6 @@ ELK 作日志查询和检索,SYS_AuditLog 表归档为只读冷存。
 2. **实证现状**:grep 当前 `SYS_AuditLog` 表使用 / `AuditPortal` 前端调用 / 后端 audit 写入逻辑;查 mssql-test schema
 3. **输出「全局理解」段**:上下游模块 / 真理源(`SYS_AuditLog` 表 / Audit 中间件) / 边界(冷存 vs 实时查询) / 已知风险
 4. **引用 ADR 编号作事实依据**(候选):
-   - ADR-013 codebase 画像
    - ADR-007 鉴权审计(audit log 是合规依据)
    - ADR-008 8 项核对
    - ADR-014 迁移改造路径(SYS_AuditLog → ELK 是迁移改造)

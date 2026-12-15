@@ -73,21 +73,6 @@ preflight:
     - "deployment"
     - "ci"
 
-project_map:
-  retain_when_present: true
-  default_path: ".planning/codebase"
-  role: "optional_non_blocking_navigation"
-  truth_source: "live_code_lsp_db_api_git_build_test_browser_e2e_evidence"
-  blocking_gate: false
-  staleness_gate: false
-  read_when: "it_shortens_current_discovery"
-  refresh_when:
-    - "explicitly_requested"
-    - "low_frequency_topology_ownership_or_core_mechanism_change_with_reuse_value"
-  refresh_scope: "affected_sections_only_no_full_rewrite"
-  refresh_requirements:
-    - "preserve_unrelated_domains"
-
 business_constraints:
   scope: "preserve_agreed_behavior_and_existing_authorization"
   new_stricter_earlier_or_copied_restrictions: "explicit_approval"

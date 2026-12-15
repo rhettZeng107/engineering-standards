@@ -1,9 +1,11 @@
 # ADR-025: 项目地图自适应维护(Supersedes ADR-013)
 
-- **Status**: Accepted
+- **Status**: Superseded by [ADR-052](ADR-052-current-source-navigation.md) (2026-12-15)
 - **Date**: 2026-05-16
 - **Decider**: 涛哥
 - **Scope**: 跨项目(所有 GSD `.planning/codebase/` 用户)
+
+> 以下为历史决策，原有操作步骤已停用。
 
 ---
 
